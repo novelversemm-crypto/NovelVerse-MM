@@ -4716,3 +4716,198 @@ select,
     -ms-user-select: text !important;
     user-select: text !important;
 }
+
+/* =========================================================
+   NOVELVERSE MM — STATUS BADGES FINAL OVERRIDE
+   Ongoing = teal / Completed = warm gold
+   Search cards use the same badge placement as Home cards.
+   ========================================================= */
+
+/* Home: status badge on the cover image */
+.novel-card .card-cover-wrapper .badge,
+.novel-card .novel-cover-wrap .badge,
+.novel-card .card-cover-wrapper .status-badge,
+.novel-card .novel-cover-wrap .status-badge {
+    position: absolute !important;
+    z-index: 5 !important;
+    top: 9px !important;
+    right: 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-height: 24px !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    border: 1px solid rgba(255,255,255,.18) !important;
+    border-radius: 999px !important;
+    color: #eafff7 !important;
+    background: rgba(25, 166, 126, .92) !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.18) !important;
+    font-family: "Poppins", "Noto Sans Myanmar", sans-serif !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: .15px !important;
+    white-space: nowrap !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* Completed badge: warm champagne / gold instead of green */
+.novel-card .badge.status-completed,
+.novel-card .status-badge.status-completed,
+.novel-card .card-cover-wrapper .badge.status-completed,
+.novel-card .novel-cover-wrap .badge.status-completed {
+    color: #fff2d5 !important;
+    background: linear-gradient(135deg, #b87925, #e0a94d) !important;
+    border-color: rgba(255, 218, 153, .55) !important;
+    box-shadow: 0 5px 17px rgba(0,0,0,.3), 0 0 14px rgba(224,169,77,.18) !important;
+}
+
+/* Search page: make the cover wrapper the badge positioning anchor */
+.search-page #search-results-grid > .novel-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+    background: linear-gradient(155deg, #1b1a2b, #111321);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 17px;
+    box-shadow: 0 9px 26px rgba(0,0,0,.2);
+    transition: transform var(--ease), border-color var(--ease), box-shadow var(--ease);
+}
+
+.search-page #search-results-grid > .novel-card:hover {
+    border-color: rgba(155,120,255,.42);
+    box-shadow: 0 16px 34px rgba(0,0,0,.3);
+    transform: translateY(-5px);
+}
+
+.search-page #search-results-grid .novel-cover-wrap {
+    position: relative !important;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background: var(--surface-3);
+    border-radius: 16px 16px 0 0;
+}
+
+.search-page #search-results-grid .novel-cover-wrap .novel-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 300ms ease;
+}
+
+.search-page #search-results-grid > .novel-card:hover .novel-cover {
+    transform: scale(1.035);
+}
+
+/* Search: status badge sits on the upper-right of the cover */
+.search-page #search-results-grid .chapter-badge {
+    position: absolute !important;
+    z-index: 5 !important;
+    top: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    max-width: calc(100% - 20px) !important;
+    min-height: 25px !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    overflow: hidden;
+    color: #eafff7 !important;
+    background: rgba(25, 166, 126, .92) !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.16) !important;
+    font-family: "Poppins", "Noto Sans Myanmar", sans-serif !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.search-page #search-results-grid .chapter-badge.status-completed {
+    color: #fff2d5 !important;
+    background: linear-gradient(135deg, #b87925, #e0a94d) !important;
+    border-color: rgba(255,218,153,.55) !important;
+    box-shadow: 0 5px 17px rgba(0,0,0,.3), 0 0 14px rgba(224,169,77,.18) !important;
+}
+
+/* Search: title and genre spacing */
+.search-page #search-results-grid .novel-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 0;
+    padding: 11px 12px 13px;
+}
+
+.search-page #search-results-grid .novel-name {
+    display: -webkit-box;
+    width: 100%;
+    overflow: hidden;
+    color: #f6f3ff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.search-page #search-results-grid .novel-meta {
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: #9b93ad;
+    font-size: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Small-screen refinement */
+@media (max-width: 480px) {
+    .search-page #search-results-grid {
+        gap: 12px;
+    }
+
+    .search-page #search-results-grid .chapter-badge {
+        top: 7px !important;
+        right: 7px !important;
+        min-height: 22px !important;
+        padding: 3px 8px !important;
+        font-size: 8px !important;
+    }
+
+    .search-page #search-results-grid .novel-info {
+        gap: 5px;
+        padding: 9px 9px 11px;
+    }
+
+    .search-page #search-results-grid .novel-name {
+        font-size: 11px;
+    }
+
+    .search-page #search-results-grid .novel-meta {
+        font-size: 9px;
+    }
+}
