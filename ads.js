@@ -1,16 +1,14 @@
 
 /* =========================================================
    NOVELVERSE MM — ADSTERRA MONETIZATION SYSTEM
-   Version: 4.0
+   Version: 5.0
 
-   DISPLAY BANNERS:
+   DISPLAY BANNERS ONLY:
    - 468x60
    - 320x50
 
-   NATIVE BANNER:
-   - Adsterra Native Banner
-
-   DISABLED:
+   REMOVED:
+   - Native Banner
    - Popunder
    - Smartlink
    - Social Bar
@@ -44,47 +42,8 @@ const ADSTERRA_DISPLAY_BANNERS = {
 
 
 /* =========================================================
-   02. NATIVE BANNER CONFIGURATION
-   ========================================================= */
-
-const ADSTERRA_NATIVE_BANNER = {
-
-    key: "372f446d4356df7eafe748842152e836",
-
-    script:
-        "https://bauval.org/21/372f446d4356df7eafe748842152e836",
-
-    container:
-        "container-372f446d4356df7eafe748842152e836",
-
-    height: 250
-
-};
-
-
-/* =========================================================
-   03. NATIVE SLOT IDs
-   data-ad-unit မရှိသည့်အခါ အသုံးပြုမည်။
-   ========================================================= */
-
-const ADSTERRA_NATIVE_SLOT_IDS = [
-
-    "ad-slot-hero",
-    "ad-slot-status",
-
-    "ad-slot-reader-start",
-    "ad-slot-reader-end",
-
-    "ad-slot-library-native",
-    "ad-slot-profile-native",
-    "ad-slot-topup-native"
-
-];
-
-
-/* =========================================================
-   04. DISPLAY SLOT DEFAULTS
-   data-ad-unit မရှိသည့် Display Slot များအတွက်
+   02. DISPLAY SLOT DEFAULTS
+   data-ad-unit မရှိသည့် Slot များအတွက်
    ========================================================= */
 
 const ADSTERRA_SLOT_DEFAULTS = {
@@ -105,21 +64,30 @@ const ADSTERRA_SLOT_DEFAULTS = {
     "ad-slot-reader-middle": "320x50",
     "ad-slot-reader-second": "468x60",
 
+    // Former Native Slots → Display
+    "ad-slot-hero": "468x60",
+    "ad-slot-status": "320x50",
+    "ad-slot-reader-start": "320x50",
+    "ad-slot-reader-end": "320x50",
+
     // Library
     "ad-slot-library-header": "320x50",
+    "ad-slot-library-native": "320x50",
     "ad-slot-library-bottom": "320x50",
 
     // Profile
     "ad-slot-profile-header": "320x50",
+    "ad-slot-profile-native": "320x50",
 
     // Top Up
-    "ad-slot-topup-header": "320x50"
+    "ad-slot-topup-header": "320x50",
+    "ad-slot-topup-native": "320x50"
 
 };
 
 
 /* =========================================================
-   05. DETECT AD TYPE
+   03. DETECT DISPLAY BANNER CONFIG
    ========================================================= */
 
 function getAdsterraAdConfig(slot) {
@@ -130,61 +98,46 @@ function getAdsterraAdConfig(slot) {
         .toLowerCase()
         .trim();
 
-    // Explicit Native setting
+    // Explicit 468x60 or 320x50
+    if (ADSTERRA_DISPLAY_BANNERS[unit]) {
+
+        return ADSTERRA_DISPLAY_BANNERS[unit];
+
+    }
+
+    // Native settings from old HTML are converted to Display
     if (
         unit === "native" ||
         unit === "nativebanner" ||
-        unit === "native-banner"
+        unit === "native-banner" ||
+        unit === "display"
     ) {
-        return {
-            type: "native",
-            config: ADSTERRA_NATIVE_BANNER
-        };
-    }
 
-    // Explicit Display setting
-    if (
-        unit === "320x50" ||
-        unit === "468x60"
-    ) {
-        return {
-            type: "display",
-            config: ADSTERRA_DISPLAY_BANNERS[unit]
-        };
-    }
-
-    // Legacy Native Slot IDs
-    if (ADSTERRA_NATIVE_SLOT_IDS.includes(slot.id)) {
-
-        return {
-            type: "native",
-            config: ADSTERRA_NATIVE_BANNER
-        };
+        return ADSTERRA_DISPLAY_BANNERS[
+            ADSTERRA_SLOT_DEFAULTS[slot.id] || "320x50"
+        ];
 
     }
 
-    // Display fallback
-    const fallbackSize =
+    // Default size based on slot ID
+    const size =
         ADSTERRA_SLOT_DEFAULTS[slot.id] || "320x50";
 
-    return {
-        type: "display",
-        config: ADSTERRA_DISPLAY_BANNERS[fallbackSize]
-    };
+    return ADSTERRA_DISPLAY_BANNERS[size];
 
 }
 
 
 /* =========================================================
-   06. CREATE IFRAME
+   04. CREATE IFRAME
    ========================================================= */
 
 function createAdsterraIframe(width, height) {
 
     const iframe = document.createElement("iframe");
 
-    iframe.width = "100%";
-    iframe.height = height + "px";
+    iframe.width = String(width);
+    iframe.height = String(height);
 
     iframe.title = "Advertisement";
 
@@ -208,7 +161,7 @@ function createAdsterraIframe(width, height) {
 
 
 /* =========================================================
-   07. LOAD DISPLAY BANNER
+   05. LOAD DISPLAY BANNER
    Original Adsterra Display Script
    ========================================================= */
 
@@ -278,86 +231,14 @@ function loadDisplayBanner(slot, config) {
 
 
 /* =========================================================
-   08. LOAD NATIVE BANNER
-   Original Adsterra Native Script
-   ========================================================= */
-
-function loadNativeBanner(slot, config) {
-
-    if (!slot || !config) return;
-
-    const iframe = createAdsterraIframe(
-        600,
-        config.height
-    );
-
-    iframe.srcdoc = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta charset="UTF-8">
-
-            <meta
-                name="viewport"
-                content="width=device-width, initial-scale=1.0"
-            >
-
-            <style>
-                * {
-                    box-sizing: border-box;
-                }
-
-                html,
-                body {
-                    width: 100%;
-                    min-height: 100%;
-                    margin: 0;
-                    padding: 0;
-                    overflow-x: hidden;
-                    background: transparent;
-                }
-
-                body {
-                    text-align: center;
-                }
-
-                #${config.container} {
-                    width: 100%;
-                    max-width: 100%;
-                    margin: 0 auto;
-                }
-            </style>
-        </head>
-
-        <body>
-
-            <script
-                async
-                fetchpriority="high"
-                data-cfasync="false"
-                src="${config.script}">
-            <\/script>
-
-            <div id="${config.container}"></div>
-
-        </body>
-        </html>
-    `;
-
-    slot.appendChild(iframe);
-
-}
-
-
-/* =========================================================
-   09. MAIN AD SLOT LOADER
+   06. MAIN AD SLOT LOADER
    ========================================================= */
 
 function loadAdsterraSlot(slot, forceReload = false) {
 
     if (!slot) return;
 
-    // Already loaded
+    // Prevent duplicate loading
     if (
         slot.dataset.adLoaded === "true" &&
         !forceReload
@@ -365,13 +246,13 @@ function loadAdsterraSlot(slot, forceReload = false) {
         return;
     }
 
-    const ad = getAdsterraAdConfig(slot);
+    const config = getAdsterraAdConfig(slot);
 
-    if (!ad || !ad.config) return;
+    if (!config) return;
 
-    // Mark as loaded
+    // Mark loaded
     slot.dataset.adLoaded = "true";
-    slot.dataset.adType = ad.type;
+    slot.dataset.adType = "display";
 
     // Clear old content
     slot.innerHTML = "";
@@ -381,24 +262,20 @@ function loadAdsterraSlot(slot, forceReload = false) {
     slot.style.justifyContent = "center";
     slot.style.alignItems = "center";
     slot.style.width = "100%";
+    slot.style.maxWidth = "100%";
     slot.style.overflow = "hidden";
 
-    // Load correct ad type
-    if (ad.type === "native") {
+    // Set reserved height
+    slot.style.minHeight = config.height + "px";
 
-        loadNativeBanner(slot, ad.config);
-
-    } else {
-
-        loadDisplayBanner(slot, ad.config);
-
-    }
+    // Load Display Banner
+    loadDisplayBanner(slot, config);
 
 }
 
 
 /* =========================================================
-   10. LOAD ALL AD SLOTS
+   07. LOAD ALL AD SLOTS
    ========================================================= */
 
 function loadAllAdSlots() {
@@ -417,7 +294,7 @@ function loadAllAdSlots() {
 
 
 /* =========================================================
-   11. LEGACY DIRECT LOADER
+   08. LEGACY DIRECT LOADER
    Keep compatibility with old function calls
    ========================================================= */
 
@@ -429,7 +306,6 @@ function loadBannerAdsById(slotId, adKey, width, height) {
 
     slots.forEach(slot => {
 
-        // Use the slot's configured ad type.
         loadAdsterraSlot(slot);
 
     });
@@ -438,8 +314,8 @@ function loadBannerAdsById(slotId, adKey, width, height) {
 
 
 /* =========================================================
-   12. DYNAMIC SLOT OBSERVER
-   Reader.js မှ နောက်မှ ထည့်လာသော Slot များ
+   09. DYNAMIC SLOT OBSERVER
+   Reader.js မှ နောက်မှထည့်လာသော Slot များ
    ========================================================= */
 
 let adSlotObserver = null;
@@ -449,6 +325,8 @@ function observeDynamicAdSlots() {
     if (!("MutationObserver" in window)) return;
 
     if (adSlotObserver) return;
+
+    if (!document.body) return;
 
     adSlotObserver = new MutationObserver(mutations => {
 
@@ -467,7 +345,9 @@ function observeDynamicAdSlots() {
                         "[data-ad-unit], [id^='ad-slot-']"
                     )
                 ) {
+
                     shouldScan = true;
+
                 }
 
                 // Added node contains ad slots
@@ -477,7 +357,9 @@ function observeDynamicAdSlots() {
                         "[data-ad-unit], [id^='ad-slot-']"
                     )
                 ) {
+
                     shouldScan = true;
+
                 }
 
             });
@@ -501,7 +383,7 @@ function observeDynamicAdSlots() {
 
 
 /* =========================================================
-   13. INITIALIZE AD SYSTEM
+   10. INITIALIZE AD SYSTEM
    ========================================================= */
 
 function initializeAdsterraSystem() {
@@ -514,12 +396,12 @@ function initializeAdsterraSystem() {
 
 
 /* =========================================================
-   14. PUBLIC API
+   11. PUBLIC API
    ========================================================= */
 
 window.NovelVerseAds = {
 
-    // Load any new/unloaded ad slots
+    // Load new/unloaded ad slots
     load: function () {
 
         loadAllAdSlots();
@@ -584,7 +466,7 @@ window.NovelVerseAds = {
 
 
 /* =========================================================
-   15. START
+   12. START
    ========================================================= */
 
 if (document.readyState === "loading") {
