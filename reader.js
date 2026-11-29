@@ -1,4 +1,3 @@
-
 let currentChapterId = null;
 let currentNovelIdParam = null;
 let currentChapterData = null;
@@ -8,6 +7,35 @@ let currentFontSize = 15;
 const CHAPTER_UNLOCK_COST = 1;
 
 let isUnlockingChapter = false;
+
+
+// ==================================================
+// READER INLINE ADS CONFIGURATION
+// ==================================================
+
+const READER_INLINE_ADS = [
+    {
+        id: 'reader-ad-position-first',
+        slotId: 'ad-slot-reader-first',
+        position: 1 / 3,
+        minTextLength: 900,
+        size: '468x60'
+    },
+    {
+        id: 'reader-ad-position-middle',
+        slotId: 'ad-slot-reader-middle',
+        position: 2 / 3,
+        minTextLength: 1500,
+        size: '320x50'
+    },
+    {
+        id: 'reader-ad-position-second',
+        slotId: 'ad-slot-reader-second',
+        position: 0.9,
+        minTextLength: 2100,
+        size: '468x60'
+    }
+];
 
 
 // ==================================================
@@ -25,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.changeFontSize = changeFontSize;
 
     hidePremiumPanel();
+    hideReaderInlineAds();
 
     if (currentChapterId) {
         fetchChapterContent(currentChapterId, currentNovelIdParam);
@@ -91,6 +120,149 @@ async function callReaderApi(action, data = {}) {
     }
 
     return await window.authApiRequest(action, data);
+
+}
+
+
+// ==================================================
+// READER INLINE ADS — HIDE
+// ==================================================
+
+function hideReaderInlineAds() {
+
+    READER_INLINE_ADS.forEach(ad => {
+
+        const section = getElement(ad.id);
+
+        if (section) {
+            section.style.display = 'none';
+        }
+
+    });
+
+}
+
+
+// ==================================================
+// READER INLINE ADS — PREPARE
+// ==================================================
+
+function prepareReaderInlineAds() {
+
+    const adSections = {};
+
+    READER_INLINE_ADS.forEach(ad => {
+
+        const section = getElement(ad.id);
+
+        if (!section) return;
+
+        // မူလနေရာကနေ ခဏဖယ်ထားမည်။
+        section.remove();
+
+        section.style.display = 'none';
+        section.style.width = '100%';
+        section.style.margin = '24px auto';
+        section.style.boxSizing = 'border-box';
+        section.style.justifyContent = 'center';
+        section.style.alignItems = 'center';
+        section.style.flexDirection = 'column';
+        section.style.padding = '4px 0';
+
+        const adContainer = getElement(ad.slotId);
+
+        if (adContainer) {
+
+            adContainer.dataset.adUnit = ad.size;
+
+            adContainer.style.width = '100%';
+
+            adContainer.style.maxWidth =
+                ad.size === '468x60' ? '468px' : '320px';
+
+        }
+
+        adSections[ad.id] = section;
+
+    });
+
+    return adSections;
+
+}
+
+
+// ==================================================
+// READER INLINE ADS — INSERT BY TEXT LENGTH
+// ==================================================
+
+function insertReaderInlineAds(contentBox, paragraphElements, totalTextLength, adSections) {
+
+    if (!contentBox || paragraphElements.length === 0) {
+        return;
+    }
+
+    let previousInsertedIndex = -1;
+
+    READER_INLINE_ADS.forEach(ad => {
+
+        const section = adSections[ad.id];
+
+        if (!section) return;
+
+        // စာသားအရှည် မလုံလောက်ပါက ကြော်ငြာမထည့်ပါ။
+        if (totalTextLength < ad.minTextLength) {
+            section.style.display = 'none';
+            return;
+        }
+
+        // သတ်မှတ်ထားသော စာသားအချိုးအလိုက် Target ရှာမည်။
+        const targetLength = totalTextLength * ad.position;
+
+        let currentLength = 0;
+        let targetIndex = -1;
+
+        for (let i = 0; i < paragraphElements.length; i++) {
+
+            currentLength += paragraphElements[i].textContent.length;
+
+            if (currentLength >= targetLength) {
+                targetIndex = i;
+                break;
+            }
+
+        }
+
+        if (targetIndex === -1) {
+            targetIndex = paragraphElements.length - 1;
+        }
+
+        // ကြော်ငြာနှစ်ခု တစ်နေရာတည်း မကပ်စေရန်။
+        if (targetIndex <= previousInsertedIndex) {
+
+            targetIndex = previousInsertedIndex + 1;
+
+        }
+
+        if (targetIndex >= paragraphElements.length) {
+            section.style.display = 'none';
+            return;
+        }
+
+        const targetParagraph = paragraphElements[targetIndex];
+
+        if (!targetParagraph) {
+            section.style.display = 'none';
+            return;
+        }
+
+        section.style.display = 'flex';
+
+        // စာကြောင်းတစ်ကြောင်းပြီးမှ ကြော်ငြာထည့်မည်။
+        targetParagraph.after(section);
+
+        previousInsertedIndex = targetIndex;
+
+    });
 
 }
 
@@ -205,10 +377,15 @@ function hidePremiumPanel() {
         contentBox.style.display = 'block';
     }
 
+    hideReaderInlineAds();
+
 }
 
 
 function showPremiumPanel(chapter, message = '') {
+
+    // Premium Lock ဖြစ်နေချိန် Inline Ads မပြပါ။
+    hideReaderInlineAds();
 
     const contentBox = getElement('chapter-content');
 
@@ -401,7 +578,6 @@ async function fetchChapterContent(chapterId, novelId) {
 
 
         // 3.5 Novel View Count (+1)
-        // Novel တစ်ခုကို Tab တစ်ခုအတွင်း တစ်ကြိမ်သာ Count လုပ်မည်။
 
         countNovelView(foundNovel.slug || foundNovel.id);
 
@@ -455,8 +631,6 @@ async function fetchChapterContent(chapterId, novelId) {
             await checkPremiumChapterAccess(foundChapter);
 
         } else {
-
-            // is_premium မပါလျှင် သို့မဟုတ် false ဖြစ်လျှင် Free
 
             hidePremiumPanel();
 
@@ -577,6 +751,9 @@ async function loadChapterMarkdown(chapter) {
 
     if (!contentBox) return;
 
+    // စာသားအသစ်မဖတ်ခင် ကြော်ငြာအဟောင်းများကို ဖျောက်မည်။
+    hideReaderInlineAds();
+
     if (!chapter.file) {
 
         showReaderMessage('စာသား မရှိပါ။');
@@ -629,45 +806,105 @@ async function loadChapterMarkdown(chapter) {
 
         // Frontmatter ကို အစပိုင်းမှာရှိမှသာ ဖယ်ရှားမည်။
 
-        let cleanText = mdText.replace(
+        const cleanText = mdText.replace(
             /^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/,
             ''
         );
 
 
-        // Paragraph များကို DOM နဲ့ ပြသမည်။
+        // Inline Ad များကို ပြင်ဆင်မည်။
 
-        contentBox.innerHTML = '';
+        const adSections = prepareReaderInlineAds();
 
-        const paragraphs = cleanText
+
+        // Markdown စာသားကို စာကြောင်းအလိုက် ခွဲမည်။
+        // ကြော်ငြာနေရာကိုတော့ စာသားအရှည်အလိုက် တွက်ချက်မည်။
+
+        const textBlocks = cleanText
             .split(/\r?\n/)
-            .filter(paragraph => paragraph.trim() !== '');
+            .filter(block => block.trim() !== '');
 
-        if (paragraphs.length === 0) {
+
+        if (textBlocks.length === 0) {
 
             contentBox.textContent = 'စာသား မရှိပါ။';
 
-        } else {
+            hideReaderInlineAds();
 
-            paragraphs.forEach(paragraph => {
-
-                const p = document.createElement('p');
-
-                p.textContent = paragraph.trim();
-
-                contentBox.appendChild(p);
-
-            });
+            return;
 
         }
 
+
+        // စာသားအရှည် စုစုပေါင်းတွက်မည်။
+
+        const totalTextLength = textBlocks.reduce(
+            (total, block) => total + block.trim().length,
+            0
+        );
+
+
+        // Chapter Content ပြန်တည်ဆောက်မည်။
+
+        contentBox.innerHTML = '';
+
+        const paragraphElements = [];
+
+
+        textBlocks.forEach(block => {
+
+            const p = document.createElement('p');
+
+            p.textContent = block.trim();
+
+            contentBox.appendChild(p);
+
+            paragraphElements.push(p);
+
+        });
+
+
+        // Font Size
+
         contentBox.style.fontSize = `${currentFontSize}px`;
 
-        hidePremiumPanel();
+
+        // AD 03 / AD 04 / AD 05 ကို စာသားအရှည်အလိုက် ထည့်မည်။
+
+        insertReaderInlineAds(
+            contentBox,
+            paragraphElements,
+            totalTextLength,
+            adSections
+        );
+
+
+        // Premium Lock Panel ကို ဖျောက်မည်။
+        // hidePremiumPanel() ကို ဒီနေရာမှာ မခေါ်ပါ။
+        // အကြောင်းမှာ ၎င်းက Inline Ads များကိုပါ ဖျောက်သွားစေသောကြောင့် ဖြစ်သည်။
+
+        document.querySelectorAll(
+            '.chapter-lock-section, #chapter-lock-section, #premium-lock-panel'
+        ).forEach(panel => {
+            panel.style.display = 'none';
+        });
+
+
+        console.log('Reader Content Loaded:', {
+            totalTextLength: totalTextLength,
+            totalTextBlocks: textBlocks.length,
+            ads: READER_INLINE_ADS.map(ad => ({
+                id: ad.id,
+                displayed:
+                    adSections[ad.id]?.style.display !== 'none'
+            }))
+        });
 
     } catch (error) {
 
         console.error('Markdown loading error:', error);
+
+        hideReaderInlineAds();
 
         showReaderMessage(
             'စာသားဖိုင် (Markdown File) ကို ဖတ်၍ မရပါ။ လမ်းကြောင်း မှန်မမှန် စစ်ဆေးပါ။'
