@@ -108,24 +108,25 @@
 
     </header>
 
-     <!-- ======================================
-             AD 01: CHAPTER TITLE BOTTOM
-             DISPLAY BANNER 728x90
-        ======================================= -->
 
-        <section class="ad-section" aria-label="Advertisement">
+    <!-- ==========================================
+         AD 01: TOP BANNER
+         DISPLAY BANNER 468x60
+    =========================================== -->
 
-            <div class="ad-label">Sponsored</div>
+    <section class="ad-section" aria-label="Advertisement">
 
-            <div
-                class="ad-container"
-                id="ad-slot-grid"
-                data-ad-unit="728x90"
-                data-ad-loading="eager"
-            ></div>
+        <div class="ad-label">Sponsored</div>
 
-        </section>
-    
+        <div
+            class="ad-container"
+            id="ad-slot-grid"
+            data-ad-unit="468x60"
+            data-ad-loading="eager"
+        ></div>
+
+    </section>
+
 
     <!-- ==========================================
          MAIN READER
@@ -144,7 +145,7 @@
 
         <!-- ======================================
              AD 02: CHAPTER START
-             NATIVE BANNER
+             DISPLAY BANNER 320x50
         ======================================= -->
 
         <section class="ad-section" aria-label="Advertisement">
@@ -152,9 +153,9 @@
             <div class="ad-label">Sponsored</div>
 
             <div
-                class="ad-container native-ad-container"
+                class="ad-container"
                 id="ad-slot-reader-start"
-                data-ad-unit="native"
+                data-ad-unit="320x50"
                 data-ad-loading="lazy"
             ></div>
 
@@ -232,16 +233,18 @@
 
 
         <!-- ======================================
-             READER CONTENT AD SLOTS
-             
-             These are reserved placeholders.
-             reader.js must move them into the
-             appropriate positions between the
-             chapter text sections after loading.
+             READER INLINE AD SLOTS
+
+             AD 03, AD 04, AD 05 ကို reader.js က
+             Chapter စာသားအရှည်အလိုက် ရွှေ့ထည့်မည်။
+
+             HTML ထဲတွင် မူလနေရာအတိုင်းထားပါ။
+             reader.js က သင့်တော်သောနေရာသို့
+             ရွှေ့ပြောင်းပေးမည်။
         ======================================= -->
 
 
-        <!-- AD 03: AFTER FIRST PART
+        <!-- AD 03: FIRST THIRD
              DISPLAY BANNER 468x60 -->
 
         <section
@@ -249,6 +252,7 @@
             id="reader-ad-position-first"
             aria-label="Advertisement"
             data-reader-ad-position="first"
+            style="display: none;"
         >
 
             <div class="ad-label">Sponsored</div>
@@ -263,29 +267,30 @@
         </section>
 
 
-        <!-- AD 04: CHAPTER MIDDLE
-             DISPLAY BANNER 300x250 -->
+        <!-- AD 04: SECOND THIRD
+             DISPLAY BANNER 320x50 -->
 
         <section
             class="ad-section"
             id="reader-ad-position-middle"
             aria-label="Advertisement"
             data-reader-ad-position="middle"
+            style="display: none;"
         >
 
-            <div class="ad-label">Advertisement</div>
+            <div class="ad-label">Sponsored</div>
 
             <div
                 class="ad-container"
                 id="ad-slot-reader-middle"
-                data-ad-unit="300x250"
+                data-ad-unit="320x50"
                 data-ad-loading="lazy"
             ></div>
 
         </section>
 
 
-        <!-- AD 05: AFTER SECOND PART
+        <!-- AD 05: FINAL THIRD
              DISPLAY BANNER 468x60 -->
 
         <section
@@ -293,6 +298,7 @@
             id="reader-ad-position-second"
             aria-label="Advertisement"
             data-reader-ad-position="second"
+            style="display: none;"
         >
 
             <div class="ad-label">Sponsored</div>
@@ -307,22 +313,23 @@
         </section>
 
 
-        <!-- AD 06: CHAPTER END
-             NATIVE BANNER -->
+        <!-- ======================================
+             AD 06: CHAPTER END
+             DISPLAY BANNER 320x50
+        ======================================= -->
 
         <section
             class="ad-section"
             id="reader-ad-position-end"
             aria-label="Advertisement"
-            data-reader-ad-position="end"
         >
 
             <div class="ad-label">Sponsored</div>
 
             <div
-                class="ad-container native-ad-container"
+                class="ad-container"
                 id="ad-slot-reader-end"
-                data-ad-unit="native"
+                data-ad-unit="320x50"
                 data-ad-loading="lazy"
             ></div>
 
@@ -372,7 +379,10 @@
              DISPLAY BANNER 320x50
         ======================================= -->
 
-        <section class="ad-section bottom-ad-slot" aria-label="Advertisement">
+        <section
+            class="ad-section bottom-ad-slot"
+            aria-label="Advertisement"
+        >
 
             <div class="ad-label">Sponsored</div>
 
@@ -403,7 +413,6 @@
 
     <!-- Reader System -->
     <script src="reader.js"></script>
-
 
 </body>
 </html>
