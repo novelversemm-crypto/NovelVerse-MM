@@ -124,6 +124,23 @@ function getNovelSlug(novel) {
 }
 
 
+// Novel Status အလိုက် CSS Class သတ်မှတ်ရန်
+function getNovelStatusClass(status) {
+
+    const normalizedStatus = String(status || 'Ongoing')
+        .trim()
+        .toLowerCase();
+
+    return (
+        normalizedStatus === 'completed' ||
+        normalizedStatus === 'complete'
+    )
+        ? 'status-completed'
+        : 'status-ongoing';
+
+}
+
+
 /* ==========================================
    4. FETCH NOVEL DATA
 ========================================== */
@@ -335,9 +352,11 @@ async function loadLatestUpdates() {
                 novel.genre || 'Novel'
             );
 
-            const status = escapeHtml(
-                novel.status || 'Ongoing'
-            );
+            const rawStatus = novel.status || 'Ongoing';
+
+            const status = escapeHtml(rawStatus);
+
+            const statusClass = getNovelStatusClass(rawStatus);
 
             const imageUrl = escapeHtml(
                 getSafeNovelImageUrl(novel.coverUrl)
@@ -381,17 +400,8 @@ async function loadLatestUpdates() {
                         >
 
                         <span
-                            class="badge"
-                            style="
-                                position:absolute;
-                                top:6px;
-                                right:6px;
-                                background:#2ec1ac;
-                                color:#fff;
-                                font-size:10px;
-                                padding:2px 6px;
-                                border-radius:4px;
-                            "
+                            class="novel-status-badge ${statusClass}"
+                            aria-label="Novel status: ${status}"
                         >
                             ${status}
                         </span>
@@ -620,9 +630,11 @@ function renderPopularNovels(novels) {
             novel.genre || 'Novel'
         );
 
-        const status = escapeHtml(
-            novel.status || 'Ongoing'
-        );
+        const rawStatus = novel.status || 'Ongoing';
+
+        const status = escapeHtml(rawStatus);
+
+        const statusClass = getNovelStatusClass(rawStatus);
 
         const views = formatNovelViews(
             novel.viewCount
@@ -707,7 +719,7 @@ function renderPopularNovels(novels) {
                     ">
                         ${genre}
                         •
-                        <span style="color:#2ec1ac;">
+                        <span class="novel-status-text ${statusClass}">
                             ${status}
                         </span>
                     </p>
