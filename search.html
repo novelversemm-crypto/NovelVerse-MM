@@ -1,40 +1,91 @@
 
 <!DOCTYPE html>
 <html lang="my">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#0b0a12">
+    <meta name="color-scheme" content="dark">
+
+    <!-- SEO -->
+    <meta name="description"
+          content="NovelVerse MM မှာ သင်နှစ်သက်ရာ မြန်မာဘာသာပြန် Novel များကို အမည်၊ Genre၊ Status အလိုက် ရှာဖွေဖတ်ရှုနိုင်ပါတယ်။">
+
+    <meta name="keywords"
+          content="NovelVerse MM, Myanmar Novel, Burmese Novel, Novel Search, Web Novel">
+
+    <meta name="author" content="NovelVerse MM">
+
+    <meta name="robots" content="index, follow">
+
+    <!-- Social Preview -->
+    <meta property="og:type" content="website">
+
+    <meta property="og:title"
+          content="Search & Filter - NovelVerse MM">
+
+    <meta property="og:description"
+          content="သင်နှစ်သက်ရာ Novel များကို ရှာဖွေလိုက်ပါ။">
+
+    <meta property="og:image"
+          content="./icon/b0ea578f-afcf-4306-800f-343d8a8712cc.png">
 
     <title>Search & Filter - NovelVerse MM</title>
 
-    <meta
-        name="description"
-        content="Discover and search novels on NovelVerse Myanmar."
-    >
 
-    <meta name="theme-color" content="#11101a">
+    <!-- Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link rel="preconnect"
+          href="https://cdnjs.cloudflare.com">
+
 
     <!-- Icons -->
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    >
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 
     <!-- Fonts -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
 
     <!-- Main CSS -->
-  <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="theme.css">
+
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="./favicon.png">
+    <link rel="icon"
+          type="image/png"
+          href="./favicon.png">
+
 </head>
 
+
 <body class="search-page">
+
+
+    <!-- ==========================================
+         SKIP NAVIGATION
+    =========================================== -->
+
+    <a href="#main-content" class="skip-link">
+        Main Content သို့သွားရန်
+    </a>
+
+
 
     <!-- ==========================================
          HEADER & SEARCH
@@ -42,24 +93,31 @@
 
     <header class="top-header search-header">
 
+
         <!-- Logo -->
-        <div class="logo-area">
+        <a href="index.html"
+           class="logo-area"
+           aria-label="NovelVerse Home">
 
             <img
                 src="./icon/b0ea578f-afcf-4306-800f-343d8a8712cc.png"
                 alt="NovelVerse Logo"
                 class="logo-img"
+                width="42"
+                height="42"
             >
 
             <span class="logo-title">
                 NovelVerse
             </span>
 
-        </div>
+        </a>
+
 
 
         <!-- Coin & Account -->
         <div class="header-actions">
+
 
             <!-- Coin Wallet -->
             <a
@@ -79,6 +137,7 @@
             </a>
 
 
+
             <!-- Account -->
             <a
                 href="profile.html"
@@ -94,6 +153,7 @@
             </a>
 
         </div>
+
 
 
         <!-- Search Input -->
@@ -115,18 +175,24 @@
     </header>
 
 
+
     <!-- ==========================================
          MAIN CONTENT
     =========================================== -->
 
-    <main class="main-container">
+    <main class="main-container"
+          id="main-content">
+
 
 
         <!-- ======================================
-             TOP ADVERTISEMENT
+             AD PLACEMENT 01
+             TOP HEADER BANNER
+             Format: 728x90
         ======================================= -->
 
-        <section class="ad-section top-ad-slot">
+        <section class="ad-section top-ad-slot"
+                 aria-label="Advertisement">
 
             <div class="ad-label">
                 Advertisement
@@ -135,19 +201,12 @@
             <div
                 class="ad-container"
                 id="ad-slot-header"
-            >
-
-                <div class="ad-placeholder">
-
-                    <i class="fa-solid fa-rectangle-ad"></i>
-
-                    Loading Ad...
-
-                </div>
-
-            </div>
+                data-ad-unit="728x90"
+                data-ad-loading="eager"
+            ></div>
 
         </section>
+
 
 
         <!-- ======================================
@@ -165,8 +224,11 @@
             </div>
 
 
+
             <div class="status-tags">
 
+
+                <!-- All -->
                 <button
                     class="status-btn active"
                     data-status="all"
@@ -177,6 +239,8 @@
                 </button>
 
 
+
+                <!-- Ongoing -->
                 <button
                     class="status-btn"
                     data-status="Ongoing"
@@ -187,6 +251,8 @@
                 </button>
 
 
+
+                <!-- Completed -->
                 <button
                     class="status-btn"
                     data-status="Completed"
@@ -196,9 +262,35 @@
                     Completed
                 </button>
 
+
             </div>
 
         </section>
+
+
+
+        <!-- ======================================
+             AD PLACEMENT 02
+             STATUS FILTER BOTTOM
+             Format: 320x50
+        ======================================= -->
+
+        <section class="ad-section"
+                 aria-label="Advertisement">
+
+            <div class="ad-label">
+                Advertisement
+            </div>
+
+            <div
+                class="ad-container"
+                id="ad-slot-middle"
+                data-ad-unit="320x50"
+                data-ad-loading="lazy"
+            ></div>
+
+        </section>
+
 
 
         <!-- ======================================
@@ -218,6 +310,7 @@
                 </span>
 
 
+
                 <button
                     class="genre-reset-btn"
                     onclick="clearAllGenres()"
@@ -229,7 +322,9 @@
             </div>
 
 
+
             <div class="genre-grid">
+
 
                 <!-- All -->
                 <button
@@ -241,6 +336,7 @@
                     <i class="fa-solid fa-border-all"></i>
                     All
                 </button>
+
 
 
                 <!-- Action -->
@@ -255,6 +351,7 @@
                 </button>
 
 
+
                 <!-- Adventure -->
                 <button
                     class="genre-chip"
@@ -265,6 +362,7 @@
                     <i class="fa-solid fa-compass"></i>
                     Adventure
                 </button>
+
 
 
                 <!-- Fantasy -->
@@ -279,6 +377,7 @@
                 </button>
 
 
+
                 <!-- System -->
                 <button
                     class="genre-chip"
@@ -289,6 +388,7 @@
                     <i class="fa-solid fa-microchip"></i>
                     System
                 </button>
+
 
 
                 <!-- Murim -->
@@ -303,6 +403,7 @@
                 </button>
 
 
+
                 <!-- Martial Arts -->
                 <button
                     class="genre-chip"
@@ -313,6 +414,7 @@
                     <i class="fa-solid fa-hand-fist"></i>
                     Martial Arts
                 </button>
+
 
 
                 <!-- Rebirth -->
@@ -327,6 +429,7 @@
                 </button>
 
 
+
                 <!-- Xianxia -->
                 <button
                     class="genre-chip"
@@ -337,6 +440,7 @@
                     <i class="fa-solid fa-dragon"></i>
                     Xianxia
                 </button>
+
 
 
                 <!-- Romance -->
@@ -351,6 +455,7 @@
                 </button>
 
 
+
                 <!-- Comedy -->
                 <button
                     class="genre-chip"
@@ -361,6 +466,7 @@
                     <i class="fa-solid fa-face-laugh-beam"></i>
                     Comedy
                 </button>
+
 
 
                 <!-- Sci-Fi -->
@@ -375,6 +481,7 @@
                 </button>
 
 
+
                 <!-- Mystery -->
                 <button
                     class="genre-chip"
@@ -385,6 +492,7 @@
                     <i class="fa-solid fa-user-secret"></i>
                     Mystery
                 </button>
+
 
 
                 <!-- Horror -->
@@ -399,6 +507,7 @@
                 </button>
 
 
+
                 <!-- Supernatural -->
                 <button
                     class="genre-chip"
@@ -409,6 +518,7 @@
                     <i class="fa-solid fa-skull"></i>
                     Supernatural
                 </button>
+
 
 
                 <!-- Isekai -->
@@ -423,6 +533,7 @@
                 </button>
 
 
+
                 <!-- Harem -->
                 <button
                     class="genre-chip"
@@ -433,6 +544,7 @@
                     <i class="fa-solid fa-users"></i>
                     Harem
                 </button>
+
 
 
                 <!-- Slice of Life -->
@@ -447,6 +559,7 @@
                 </button>
 
 
+
                 <!-- Drama -->
                 <button
                     class="genre-chip"
@@ -457,6 +570,7 @@
                     <i class="fa-solid fa-masks-theater"></i>
                     Drama
                 </button>
+
 
 
                 <!-- BL -->
@@ -471,6 +585,7 @@
                 </button>
 
 
+
                 <!-- Yuri -->
                 <button
                     class="genre-chip"
@@ -481,6 +596,7 @@
                     <i class="fa-solid fa-heart-pulse"></i>
                     Yuri
                 </button>
+
 
 
                 <!-- Psychological -->
@@ -495,6 +611,7 @@
                 </button>
 
 
+
                 <!-- Thriller -->
                 <button
                     class="genre-chip"
@@ -506,17 +623,45 @@
                     Thriller
                 </button>
 
+
             </div>
 
         </section>
+
+
+
+        <!-- ======================================
+             AD PLACEMENT 03
+             GENRE FILTER BOTTOM
+             Format: Native Banner
+        ======================================= -->
+
+        <section class="ad-section"
+                 aria-label="Advertisement">
+
+            <div class="ad-label">
+                Advertisement
+            </div>
+
+            <div
+                class="ad-container native-ad-container"
+                id="ad-slot-hero"
+                data-ad-unit="native"
+                data-ad-loading="lazy"
+            ></div>
+
+        </section>
+
 
 
         <!-- ======================================
              SEARCH RESULTS
         ======================================= -->
 
-        <section class="section-block">
+        <section class="section-block search-results-section">
 
+
+            <!-- Results Heading -->
             <div class="section-header">
 
                 <h3 class="section-title">
@@ -532,25 +677,59 @@
             </div>
 
 
-            <!-- Results generated by search.js -->
+
+            <!-- ==================================
+                 AD PLACEMENT 04
+                 RESULTS TOP
+                 Format: 300x250
+            =================================== -->
+
+            <section class="ad-section results-ad-slot"
+                     aria-label="Advertisement">
+
+                <div class="ad-label">
+                    Advertisement
+                </div>
+
+                <div
+                    class="ad-container"
+                    id="ad-slot-status"
+                    data-ad-unit="300x250"
+                    data-ad-loading="lazy"
+                ></div>
+
+            </section>
+
+
+
+            <!-- Search Results Grid -->
             <div
                 class="novel-grid"
                 id="search-results-grid"
             >
+
+                <!-- Generated by search.js -->
+
             </div>
+
 
 
             <!-- Pagination -->
             <div id="pagination-container"></div>
 
+
         </section>
 
 
+
         <!-- ======================================
-             BOTTOM ADVERTISEMENT
+             AD PLACEMENT 05
+             SEARCH RESULTS BOTTOM
+             Format: 468x60
         ======================================= -->
 
-        <section class="ad-section bottom-ad-slot">
+        <section class="ad-section bottom-ad-slot"
+                 aria-label="Advertisement">
 
             <div class="ad-label">
                 Sponsored
@@ -559,79 +738,104 @@
             <div
                 class="ad-container"
                 id="ad-slot-bottom"
-            >
-
-                <div class="ad-placeholder">
-
-                    <i class="fa-solid fa-rectangle-ad"></i>
-
-                    Loading Ad...
-
-                </div>
-
-            </div>
+                data-ad-unit="468x60"
+                data-ad-loading="lazy"
+            ></div>
 
         </section>
 
+
     </main>
+
 
 
     <!-- ==========================================
          BOTTOM NAVIGATION
     =========================================== -->
 
-    <nav class="bottom-nav" aria-label="Main navigation">
+    <nav class="bottom-nav"
+         aria-label="Main Navigation">
 
+
+        <!-- Home -->
         <a
             href="index.html"
             class="nav-item"
         >
+
             <i class="fa-solid fa-house"></i>
+
             <span>Home</span>
+
         </a>
 
 
+
+        <!-- Search -->
         <a
             href="search.html"
             class="nav-item active"
             aria-current="page"
         >
+
             <i class="fa-solid fa-magnifying-glass"></i>
+
             <span>Search</span>
+
         </a>
 
 
+
+        <!-- Library -->
         <a
             href="library.html"
             class="nav-item"
         >
+
             <i class="fa-solid fa-bookmark"></i>
+
             <span>Library</span>
+
         </a>
 
 
+
+        <!-- Account -->
         <a
             href="profile.html"
             class="nav-item"
         >
+
             <i class="fa-solid fa-user"></i>
+
             <span>Account</span>
+
         </a>
 
+
     </nav>
+
 
 
     <!-- ==========================================
          JAVASCRIPT
     =========================================== -->
 
-    
-<script src="ads.js"></script>
-<script src="app.js"></script>
-<script src="auth.js"></script>
-<script src="coin.js"></script>
-<script src="search.js"></script>
+    <!-- Advertisement System -->
+    <script src="ads.js"></script>
+
+    <!-- Main Application -->
+    <script src="app.js"></script>
+
+    <!-- Authentication -->
+    <script src="auth.js"></script>
+
+    <!-- Coin System -->
+    <script src="coin.js"></script>
+
+    <!-- Search & Filter -->
+    <script src="search.js"></script>
+
 
 </body>
 </html>
-
