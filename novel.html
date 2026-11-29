@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Website Theme -->
-    <meta name="theme-color" content="#0d0d12">
+    <meta name="theme-color" content="#0b0a12">
     <meta name="color-scheme" content="dark">
 
     <!-- SEO -->
@@ -24,18 +24,23 @@
 
     <meta name="author" content="NovelVerse MM">
 
+    <meta name="robots" content="index, follow">
+
     <!-- Social Media Preview -->
     <meta property="og:type" content="book">
+
     <meta
         property="og:title"
         content="Novel Details | NovelVerse MM"
         id="og-title"
     >
+
     <meta
         property="og:description"
         content="သင်နှစ်သက်ရာ Novel များကို NovelVerse MM မှာ ဖတ်ရှုလိုက်ပါ။"
         id="og-description"
     >
+
     <meta
         property="og:image"
         content="./icon/b0ea578f-afcf-4306-800f-343d8a8712cc.png"
@@ -49,16 +54,19 @@
     >
 
     <meta name="twitter:card" content="summary_large_image">
+
     <meta
         name="twitter:title"
         content="Novel Details | NovelVerse MM"
         id="twitter-title"
     >
+
     <meta
         name="twitter:description"
         content="NovelVerse MM မှာ သင်နှစ်သက်ရာ Novel များကို ဖတ်ရှုလိုက်ပါ။"
         id="twitter-description"
     >
+
     <meta
         name="twitter:image"
         content="./icon/b0ea578f-afcf-4306-800f-343d8a8712cc.png"
@@ -67,10 +75,19 @@
 
     <title>Novel Details | NovelVerse MM</title>
 
-    <!-- Performance: External Resources -->
+    <!-- Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        rel="preconnect"
+        href="https://cdnjs.cloudflare.com"
+    >
 
     <!-- Font Awesome -->
     <link
@@ -84,12 +101,16 @@
         rel="stylesheet"
     >
 
-    <!-- Main Stylesheet -->
+    <!-- Main Stylesheets -->
     <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="theme.css">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="./favicon.png">
+    <link
+        rel="icon"
+        type="image/png"
+        href="./favicon.png"
+    >
 
 </head>
 
@@ -117,9 +138,7 @@
                 aria-label="Go Back"
                 title="Go Back"
             >
-
                 <i class="fa-solid fa-arrow-left"></i>
-
             </a>
 
 
@@ -155,9 +174,7 @@
                     aria-label="Search Novels"
                     title="Search"
                 >
-
                     <i class="fa-solid fa-magnifying-glass"></i>
-
                 </a>
 
 
@@ -202,7 +219,9 @@
 
 
     <!-- ==========================================
-         TOP ADVERTISEMENT
+         AD PLACEMENT 01
+         HEADER BANNER
+         Format: 728x90
     =========================================== -->
 
     <section
@@ -210,22 +229,16 @@
         aria-label="Advertisement"
     >
 
-        <div class="ad-label"></div>
+        <div class="ad-label">
+            Advertisement
+        </div>
 
         <div
             class="ad-container"
             id="ad-slot-header"
-        >
-
-            <div class="ad-placeholder">
-
-                <i class="fa-solid fa-rectangle-ad"></i>
-
-                Banner Ad Slot
-
-            </div>
-
-        </div>
+            data-ad-unit="728x90"
+            data-ad-loading="eager"
+        ></div>
 
     </section>
 
@@ -264,6 +277,32 @@
 
 
         <!-- ======================================
+             AD PLACEMENT 02
+             NOVEL INFORMATION BOTTOM
+             Format: Native Banner
+        ======================================= -->
+
+        <section
+            class="ad-section"
+            aria-label="Advertisement"
+        >
+
+            <div class="ad-label">
+                Advertisement
+            </div>
+
+            <div
+                class="ad-container native-ad-container"
+                id="ad-slot-hero"
+                data-ad-unit="native"
+                data-ad-loading="lazy"
+            ></div>
+
+        </section>
+
+
+
+        <!-- ======================================
              NOVEL ACTIONS
         ======================================= -->
 
@@ -273,7 +312,6 @@
         >
 
             <div class="novel-actions">
-
 
                 <!-- Add / Remove from Library -->
                 <button
@@ -295,7 +333,6 @@
                     </span>
 
                 </button>
-
 
 
                 <!-- Share Novel -->
@@ -320,7 +357,9 @@
 
 
         <!-- ======================================
-             MIDDLE ADVERTISEMENT
+             AD PLACEMENT 03
+             NOVEL ACTIONS BOTTOM
+             Format: 300x250
         ======================================= -->
 
         <section
@@ -328,22 +367,42 @@
             aria-label="Advertisement"
         >
 
-            <div class="ad-label"></div>
+            <div class="ad-label">
+                Advertisement
+            </div>
+
+            <div
+                class="ad-container"
+                id="ad-slot-grid"
+                data-ad-unit="300x250"
+                data-ad-loading="lazy"
+            ></div>
+
+        </section>
+
+
+
+        <!-- ======================================
+             AD PLACEMENT 04
+             SYNOPSIS TOP
+             Format: 468x60
+        ======================================= -->
+
+        <section
+            class="ad-section"
+            aria-label="Advertisement"
+        >
+
+            <div class="ad-label">
+                Advertisement
+            </div>
 
             <div
                 class="ad-container"
                 id="ad-slot-middle"
-            >
-
-                <div class="ad-placeholder">
-
-                    <i class="fa-solid fa-rectangle-ad"></i>
-
-                    Banner Ad Slot
-
-                </div>
-
-            </div>
+                data-ad-unit="468x60"
+                data-ad-loading="lazy"
+            ></div>
 
         </section>
 
@@ -379,6 +438,32 @@
                 <!-- Dynamically loaded via novel.js -->
 
             </div>
+
+        </section>
+
+
+
+        <!-- ======================================
+             AD PLACEMENT 05
+             SYNOPSIS BOTTOM
+             Format: Native Banner
+        ======================================= -->
+
+        <section
+            class="ad-section"
+            aria-label="Advertisement"
+        >
+
+            <div class="ad-label">
+                Advertisement
+            </div>
+
+            <div
+                class="ad-container native-ad-container"
+                id="ad-slot-status"
+                data-ad-unit="native"
+                data-ad-loading="lazy"
+            ></div>
 
         </section>
 
@@ -454,7 +539,35 @@
 
 
         <!-- ======================================
-             BOTTOM ADVERTISEMENT
+             AD PLACEMENT 06
+             CHAPTER LIST BOTTOM
+             Format: 300x250
+        ======================================= -->
+
+        <section
+            class="ad-section"
+            aria-label="Advertisement"
+        >
+
+            <div class="ad-label">
+                Advertisement
+            </div>
+
+            <div
+                class="ad-container"
+                id="ad-slot-popular"
+                data-ad-unit="300x250"
+                data-ad-loading="lazy"
+            ></div>
+
+        </section>
+
+
+
+        <!-- ======================================
+             AD PLACEMENT 07
+             FINAL BOTTOM BANNER
+             Format: 320x50
         ======================================= -->
 
         <section
@@ -462,22 +575,16 @@
             aria-label="Advertisement"
         >
 
-            <div class="ad-label"></div>
+            <div class="ad-label">
+                Advertisement
+            </div>
 
             <div
                 class="ad-container"
                 id="ad-slot-bottom"
-            >
-
-                <div class="ad-placeholder">
-
-                    <i class="fa-solid fa-rectangle-ad"></i>
-
-                    Native Ad
-
-                </div>
-
-            </div>
+                data-ad-unit="320x50"
+                data-ad-loading="lazy"
+            ></div>
 
         </section>
 
@@ -495,7 +602,6 @@
         aria-label="Main Navigation"
     >
 
-
         <!-- Home -->
         <a
             href="index.html"
@@ -508,7 +614,6 @@
             <span>Home</span>
 
         </a>
-
 
 
         <!-- Search -->
@@ -525,7 +630,6 @@
         </a>
 
 
-
         <!-- Library -->
         <a
             href="library.html"
@@ -538,7 +642,6 @@
             <span>Library</span>
 
         </a>
-
 
 
         <!-- Account -->
@@ -563,12 +666,20 @@
          JAVASCRIPT FILES
     =========================================== -->
 
-
+    <!-- Advertisement System -->
     <script src="ads.js"></script>
-<script src="auth.js"></script>
-<script src="coin.js"></script>
-<script src="library.js"></script>
-<script src="novel.js"></script>
+
+    <!-- Authentication -->
+    <script src="auth.js"></script>
+
+    <!-- Coin System -->
+    <script src="coin.js"></script>
+
+    <!-- Library System -->
+    <script src="library.js"></script>
+
+    <!-- Novel Details -->
+    <script src="novel.js"></script>
 
 
 </body>
