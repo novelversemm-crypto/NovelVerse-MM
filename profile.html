@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="my">
 <head>
@@ -14,15 +15,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="theme.css">
     <link rel="icon" type="image/x-icon" href="./favicon.png">
 </head>
 
 <body class="profile-page">
 
-    <!-- =========================================
-         HEADER
-    ========================================== -->
+    <!-- HEADER -->
     <header class="top-header">
 
         <div class="header-inner">
@@ -41,7 +40,6 @@
 
                 <a href="topup.html" class="header-coin-link" id="header-coin-link">
                     <i class="fa-solid fa-coins"></i>
-
                     <span id="header-coin-balance">0</span>
                 </a>
 
@@ -60,9 +58,7 @@
     </header>
 
 
-    <!-- =========================================
-         MAIN CONTENT
-    ========================================== -->
+    <!-- MAIN CONTENT -->
     <main class="profile-main">
 
         <!-- PAGE TITLE -->
@@ -80,9 +76,18 @@
         </section>
 
 
-        <!-- =====================================
-             AUTHENTICATION SECTION
-        ====================================== -->
+        <!-- AD 1: DISPLAY BANNER 320x50 -->
+        <section class="ad-container ad-display ad-profile-header" aria-label="Advertisement">
+            <div
+                id="ad-slot-profile-header"
+                class="ad-slot"
+                data-ad-type="display"
+                data-ad-size="320x50"
+            ></div>
+        </section>
+
+
+        <!-- AUTHENTICATION SECTION -->
         <section id="auth-section" class="auth-section">
 
             <!-- AUTH TAB BUTTONS -->
@@ -111,19 +116,15 @@
             </div>
 
 
-            <!-- =================================
-                 LOGIN FORM
-            ================================== -->
+            <!-- LOGIN FORM -->
             <div class="auth-panel" id="login-panel">
 
                 <div class="auth-heading">
-
                     <h2>Welcome Back!</h2>
 
                     <p>
                         သင့် Account ထဲသို့ Login ဝင်ပါ။
                     </p>
-
                 </div>
 
 
@@ -231,9 +232,7 @@
             </div>
 
 
-            <!-- =================================
-                 REGISTER FORM
-            ================================== -->
+            <!-- REGISTER FORM -->
             <div
                 class="auth-panel"
                 id="register-panel"
@@ -405,9 +404,7 @@
         </section>
 
 
-        <!-- =====================================
-             USER PROFILE SECTION
-        ====================================== -->
+        <!-- USER PROFILE SECTION -->
         <section
             id="profile-section"
             class="profile-section"
@@ -456,7 +453,6 @@
 
                     <h2>
                         <i class="fa-solid fa-coins"></i>
-
                         <span id="profile-coin-balance">0</span>
                     </h2>
 
@@ -581,12 +577,20 @@
 
         </section>
 
+
+        <!-- AD 2: NATIVE BANNER -->
+        <section class="ad-container ad-native ad-profile-native" aria-label="Advertisement">
+            <div
+                id="ad-slot-profile-native"
+                class="ad-slot"
+                data-ad-type="native"
+            ></div>
+        </section>
+
     </main>
 
 
-    <!-- =========================================
-         BOTTOM NAVIGATION
-    ========================================== -->
+    <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
         <a href="index.html" class="nav-item">
@@ -612,16 +616,11 @@
     </nav>
 
 
-    <!-- =========================================
-     JAVASCRIPT
-========================================== -->
-
-<script src="auth.js"></script>
-    
-<script src="coin.js"></script>
-    
-<script src="profile.js"></script>
-
+    <!-- JAVASCRIPT -->
+    <script src="ads.js"></script>
+    <script src="auth.js"></script>
+    <script src="coin.js"></script>
+    <script src="profile.js"></script>
     <script src="theme.js"></script>
 
 </body>
