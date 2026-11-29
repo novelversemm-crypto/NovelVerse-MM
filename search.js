@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==========================================
-// NEW HELPER FUNCTIONS
+// HELPER FUNCTIONS
 // ==========================================
 
 // HTML characters escape လုပ်ရန်
@@ -77,6 +77,25 @@ function getNovelSearchGenres(novel) {
         .split(',')
         .map(g => g.trim().toLowerCase())
         .filter(Boolean);
+}
+
+// ==========================================
+// NOVEL STATUS CLASS
+// ==========================================
+
+function getSearchStatusClass(status) {
+    const normalizedStatus = String(status || 'Ongoing')
+        .trim()
+        .toLowerCase();
+
+    if (
+        normalizedStatus === 'completed' ||
+        normalizedStatus === 'complete'
+    ) {
+        return 'status-completed';
+    }
+
+    return 'status-ongoing';
 }
 
 // ==========================================
@@ -219,7 +238,7 @@ function setStatusFilter(status, btnElement) {
 }
 
 // ==========================================
-// NEW HELPER: GET FILTERED NOVELS
+// GET FILTERED NOVELS
 // ==========================================
 function getFilteredNovels() {
     const searchInput = document.getElementById('search-input');
@@ -238,7 +257,7 @@ function getFilteredNovels() {
 
         const matchesStatus =
             selectedStatus === 'all' ||
-            String(novel.status || '').toLowerCase() ===
+            String(novel.status || '').trim().toLowerCase() ===
             selectedStatus.toLowerCase();
 
         let matchesGenre = true;
@@ -308,13 +327,19 @@ function renderResults(novels) {
     grid.innerHTML = currentNovels.map(novel => {
         const title = escapeSearchHtml(novel.title || '');
         const genre = escapeSearchHtml(novel.genre || 'General');
-        const status = escapeSearchHtml(novel.status || 'Ongoing');
+
+        const rawStatus = novel.status || 'Ongoing';
+        const status = escapeSearchHtml(rawStatus);
+
+        // Completed / Ongoing အလိုက် Badge Class သတ်မှတ်ရန်
+        const statusClass = getSearchStatusClass(rawStatus);
 
         const imageUrl = getSafeSearchImageUrl(novel.coverUrl);
         const novelUrl = escapeSearchHtml(getSafeNovelSearchUrl(novel));
 
         return `
             <a href="${novelUrl}" class="novel-card">
+
                 <div class="novel-cover-wrap">
 
                     <img
@@ -322,9 +347,10 @@ function renderResults(novels) {
                         class="novel-cover"
                         alt="${title}"
                         loading="lazy"
+                        decoding="async"
                     >
 
-                    <span class="chapter-badge">
+                    <span class="chapter-badge ${statusClass}">
                         ${status}
                     </span>
 
@@ -341,6 +367,7 @@ function renderResults(novels) {
                     </div>
 
                 </div>
+
             </a>
         `;
     }).join('');
