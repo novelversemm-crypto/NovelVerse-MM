@@ -1,7 +1,8 @@
 
 /* =========================================================
    NOVELVERSE MM — ADSTERRA MONETIZATION SYSTEM
-   Version: 2.0
+   Version: 3.0
+
    Ad Formats:
    - Native Banner
    - Banner 728x90
@@ -9,6 +10,14 @@
    - Banner 300x250
    - Banner 320x50
    - Banner 160x600
+
+   Features:
+   - Isolated iframe for each ad
+   - Dynamic Ad Slot Detection
+   - Responsive Display Banners
+   - Duplicate Loading Protection
+   - Native Banner Support
+   - Manual Load / Reload API
 
    Popunder: DISABLED
    Smartlink: DISABLED
@@ -19,7 +28,18 @@
     'use strict';
 
     /* =====================================================
-       01. ADSTERRA CONFIGURATION
+       01. PREVENT DOUBLE INITIALIZATION
+       ===================================================== */
+
+    if (window.__NOVELVERSE_ADS_INITIALIZED__) {
+        return;
+    }
+
+    window.__NOVELVERSE_ADS_INITIALIZED__ = true;
+
+
+    /* =====================================================
+       02. ADSTERRA CONFIGURATION
        ===================================================== */
 
     const ADSTERRA_ADS = {
@@ -28,7 +48,8 @@
             type: 'native',
             key: '372f446d4356df7eafe748842152e836',
             width: 300,
-            height: 250
+            height: 250,
+            script: 'https://bauval.org/21/372f446d4356df7eafe748842152e836'
         },
 
         '728x90': {
@@ -70,34 +91,49 @@
 
 
     /* =====================================================
-       02. EXISTING HTML SLOT MAPPING
+       03. LEGACY SLOT MAPPING
+       
+       data-ad-unit ရှိပါက HTML Format ကို ဦးစားပေးမည်။
+       ID တူပြီး Format မတူနိုင်သော Slot များကို
+       Legacy Mapping ထဲတွင် မသတ်မှတ်ထားပါ။
        ===================================================== */
 
     const LEGACY_SLOTS = {
 
-        // Main slots
+        // Common slots
         'ad-slot-header': '728x90',
-        'ad-slot-middle': '468x60',
         'ad-slot-bottom': '320x50',
-
-        // Home page
         'ad-slot-hero': 'native',
-        'ad-slot-status': '300x250',
-        'ad-slot-grid': 'native',
-        'ad-slot-popular': '300x250',
-
-        // Additional slots
+        'ad-slot-status': 'native',
         'ad-slot-popular-bottom': '468x60',
-        'ad-slot-grid-bottom': '300x250',
+        'ad-slot-sidebar': '160x600',
 
-        // Sidebar
-        'ad-slot-sidebar': '160x600'
+        // Reader page
+        'ad-slot-reader-start': 'native',
+        'ad-slot-reader-first': '468x60',
+        'ad-slot-reader-middle': '300x250',
+        'ad-slot-reader-second': '468x60',
+        'ad-slot-reader-end': 'native',
+        'ad-slot-grid-bottom': '320x50',
+
+        // Library page
+        'ad-slot-library-header': '728x90',
+        'ad-slot-library-native': 'native',
+        'ad-slot-library-bottom': '320x50',
+
+        // Profile page
+        'ad-slot-profile-header': '320x50',
+        'ad-slot-profile-native': 'native',
+
+        // Top Up page
+        'ad-slot-topup-header': '320x50',
+        'ad-slot-topup-native': 'native'
 
     };
 
 
     /* =====================================================
-       03. AD SLOT STYLING
+       04. SLOT STYLING
        ===================================================== */
 
     function prepareSlot(slot, ad) {
@@ -111,20 +147,146 @@
         slot.style.textAlign = 'center';
         slot.style.overflow = 'hidden';
         slot.style.boxSizing = 'border-box';
+        slot.style.position = 'relative';
 
         if (ad.type === 'native') {
-            slot.style.height = 'auto';
-            slot.style.minHeight = '0';
-        } else {
+
             slot.style.height = ad.height + 'px';
+            slot.style.minHeight = ad.height + 'px';
+
+        } else {
+
+            slot.style.height = ad.height + 'px';
+            slot.style.minHeight = '0';
+
         }
 
     }
 
 
     /* =====================================================
-       04. CREATE ISOLATED AD IFRAME
-       Prevent atOptions conflicts between banner units.
+       05. CREATE BANNER HTML
+       ===================================================== */
+
+    function createBannerDocument(ad) {
+
+        return `
+            <!DOCTYPE html>
+            <html lang="en">
+
+            <head>
+                <meta charset="UTF-8">
+
+                <meta
+                    name="viewport"
+                    content="width=device-width, initial-scale=1.0"
+                >
+
+                <style>
+                    * {
+                        box-sizing: border-box;
+                    }
+
+                    html,
+                    body {
+                        margin: 0;
+                        padding: 0;
+                        width: ${ad.width}px;
+                        height: ${ad.height}px;
+                        overflow: hidden;
+                        background: transparent;
+                    }
+                </style>
+
+            </head>
+
+            <body>
+
+                <script>
+                    var atOptions = {
+                        'key': '${ad.key}',
+                        'format': 'iframe',
+                        'height': ${ad.height},
+                        'width': ${ad.width},
+                        'params': {}
+                    };
+                <\/script>
+
+                <script
+                    data-cfasync="false"
+                    src="https://bauval.org/22/${ad.key}">
+                <\/script>
+
+            </body>
+            </html>
+        `;
+
+    }
+
+
+    /* =====================================================
+       06. CREATE NATIVE BANNER HTML
+       ===================================================== */
+
+    function createNativeDocument(ad) {
+
+        return `
+            <!DOCTYPE html>
+            <html lang="en">
+
+            <head>
+                <meta charset="UTF-8">
+
+                <meta
+                    name="viewport"
+                    content="width=device-width, initial-scale=1.0"
+                >
+
+                <style>
+                    * {
+                        box-sizing: border-box;
+                    }
+
+                    html,
+                    body {
+                        margin: 0;
+                        padding: 0;
+                        width: 100%;
+                        min-height: ${ad.height}px;
+                        overflow: hidden;
+                        background: transparent;
+                    }
+
+                    #container-${ad.key} {
+                        width: 100%;
+                        max-width: ${ad.width}px;
+                        min-height: ${ad.height}px;
+                        margin: 0 auto;
+                    }
+                </style>
+
+            </head>
+
+            <body>
+
+                <div id="container-${ad.key}"></div>
+
+                <script
+                    async
+                    fetchpriority="high"
+                    data-cfasync="false"
+                    src="${ad.script}">
+                <\/script>
+
+            </body>
+            </html>
+        `;
+
+    }
+
+
+    /* =====================================================
+       07. CREATE ISOLATED IFRAME
        ===================================================== */
 
     function createAdIframe(slot, format) {
@@ -132,8 +294,14 @@
         const ad = ADSTERRA_ADS[format];
 
         if (!ad) {
-            console.warn('[NovelVerse Ads] Unknown format:', format);
+
+            console.warn(
+                '[NovelVerse Ads] Unknown format:',
+                format
+            );
+
             return;
+
         }
 
         // Prevent duplicate loading
@@ -142,21 +310,13 @@
         }
 
         slot.dataset.adLoaded = 'true';
+        slot.dataset.adFormat = format;
 
         prepareSlot(slot, ad);
 
         const iframe = document.createElement('iframe');
 
         iframe.title = 'Advertisement';
-
-        iframe.style.display = 'block';
-        iframe.style.width = '100%';
-        iframe.style.maxWidth = ad.width + 'px';
-        iframe.style.height = ad.height + 'px';
-        iframe.style.border = '0';
-        iframe.style.margin = '0 auto';
-        iframe.style.padding = '0';
-        iframe.style.overflow = 'hidden';
 
         iframe.setAttribute('scrolling', 'no');
 
@@ -170,105 +330,55 @@
             'strict-origin-when-cross-origin'
         );
 
-        iframe.style.colorScheme = 'normal';
+        /*
+         * Restrict ad iframe permissions.
+         * Popups and top-level navigation are not allowed.
+         */
 
-        // Each ad runs inside its own iframe.
-        // This prevents global atOptions conflicts.
+        iframe.setAttribute(
+            'sandbox',
+            'allow-scripts allow-forms'
+        );
+
+        iframe.style.display = 'block';
+        iframe.style.border = '0';
+        iframe.style.margin = '0';
+        iframe.style.padding = '0';
+        iframe.style.overflow = 'hidden';
+        iframe.style.background = 'transparent';
+        iframe.style.colorScheme = 'normal';
 
         if (ad.type === 'native') {
 
-            iframe.srcdoc = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="UTF-8">
+            iframe.style.width = '100%';
+            iframe.style.maxWidth = ad.width + 'px';
+            iframe.style.height = ad.height + 'px';
+            iframe.style.margin = '0 auto';
 
-                    <meta
-                        name="viewport"
-                        content="width=device-width, initial-scale=1.0"
-                    >
-
-                    <style>
-                        * {
-                            box-sizing: border-box;
-                        }
-
-                        html, body {
-                            margin: 0;
-                            padding: 0;
-                            width: 100%;
-                            min-height: 0;
-                            overflow: hidden;
-                            background: transparent;
-                        }
-
-                        #container-${ad.key} {
-                            width: 100%;
-                            min-height: 0;
-                            margin: 0 auto;
-                        }
-                    </style>
-                </head>
-
-                <body>
-
-                    <div id="container-${ad.key}"></div>
-
-                    <script
-                        async
-                        data-cfasync="false"
-                        src="https://bauval.org/21/${ad.key}">
-                    <\/script>
-
-                </body>
-                </html>
-            `;
+            iframe.srcdoc = createNativeDocument(ad);
 
         } else {
 
-            iframe.srcdoc = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="UTF-8">
+            /*
+             * Keep the original banner dimensions inside
+             * the iframe, then scale down on small screens.
+             */
 
-                    <meta
-                        name="viewport"
-                        content="width=device-width, initial-scale=1.0"
-                    >
+            iframe.style.width = ad.width + 'px';
+            iframe.style.height = ad.height + 'px';
 
-                    <style>
-                        html, body {
-                            margin: 0;
-                            padding: 0;
-                            width: ${ad.width}px;
-                            height: ${ad.height}px;
-                            overflow: hidden;
-                            background: transparent;
-                        }
-                    </style>
-                </head>
+            iframe.style.position = 'absolute';
+            iframe.style.top = '0';
+            iframe.style.left = '50%';
+            iframe.style.transformOrigin = 'center top';
 
-                <body>
+            iframe.srcdoc = createBannerDocument(ad);
 
-                    <script>
-                        var atOptions = {
-                            'key': '${ad.key}',
-                            'format': 'iframe',
-                            'height': ${ad.height},
-                            'width': ${ad.width},
-                            'params': {}
-                        };
-                    <\/script>
+            slot.replaceChildren(iframe);
 
-                    <script
-                        data-cfasync="false"
-                        src="https://bauval.org/22/${ad.key}">
-                    <\/script>
+            resizeBanner(slot, iframe, ad);
 
-                </body>
-                </html>
-            `;
+            return;
 
         }
 
@@ -278,19 +388,92 @@
 
 
     /* =====================================================
-       05. FIND AND LOAD AD SLOTS
+       08. RESPONSIVE BANNER RESIZE
+       ===================================================== */
+
+    function resizeBanner(slot, iframe, ad) {
+
+        const availableWidth = slot.clientWidth || ad.width;
+
+        const scale = Math.min(
+            1,
+            availableWidth / ad.width
+        );
+
+        iframe.style.transform =
+            'translateX(-50%) scale(' + scale + ')';
+
+        slot.style.height =
+            Math.ceil(ad.height * scale) + 'px';
+
+    }
+
+
+    /* =====================================================
+       09. GET SLOT FORMAT
+       ===================================================== */
+
+    function getSlotFormat(slot) {
+
+        return (
+            slot.dataset.adUnit ||
+            LEGACY_SLOTS[slot.id] ||
+            null
+        );
+
+    }
+
+
+    /* =====================================================
+       10. LOAD ONE SLOT
+       ===================================================== */
+
+    function loadSlot(slot, manualFormat) {
+
+        if (!slot || slot.nodeType !== 1) {
+            return;
+        }
+
+        const format =
+            manualFormat ||
+            getSlotFormat(slot);
+
+        if (!format) {
+            return;
+        }
+
+        if (!ADSTERRA_ADS[format]) {
+
+            console.warn(
+                '[NovelVerse Ads] Invalid ad format:',
+                format,
+                'Slot:',
+                slot.id
+            );
+
+            return;
+
+        }
+
+        createAdIframe(slot, format);
+
+    }
+
+
+    /* =====================================================
+       11. LOAD ALL EXISTING SLOTS
        ===================================================== */
 
     function loadAllAdSlots() {
 
         const slots = new Set();
 
-        // Find modern data-ad-unit slots
+        // Modern data-ad-unit slots
         document.querySelectorAll('[data-ad-unit]').forEach(slot => {
             slots.add(slot);
         });
 
-        // Find existing NovelVerse slots
+        // Legacy slots
         Object.keys(LEGACY_SLOTS).forEach(slotId => {
 
             document.querySelectorAll(
@@ -303,25 +486,82 @@
 
         });
 
-
-        // Load each ad
         slots.forEach(slot => {
+            loadSlot(slot);
+        });
 
-            const format =
-                slot.dataset.adUnit ||
-                LEGACY_SLOTS[slot.id];
+    }
 
-            if (!format) return;
 
-            if (!ADSTERRA_ADS[format]) {
-                console.warn(
-                    '[NovelVerse Ads] Invalid ad unit:',
-                    format
-                );
+    /* =====================================================
+       12. RESPONSIVE BANNER OBSERVER
+       ===================================================== */
+
+    function observeBannerSizes() {
+
+        if (!('ResizeObserver' in window)) {
+
+            window.addEventListener(
+                'resize',
+                resizeAllBanners
+            );
+
+            return;
+
+        }
+
+        const observer = new ResizeObserver(entries => {
+
+            entries.forEach(entry => {
+
+                const slot = entry.target;
+
+                const iframe = slot.querySelector('iframe');
+
+                if (!iframe) return;
+
+                const format = slot.dataset.adFormat;
+                const ad = ADSTERRA_ADS[format];
+
+                if (!ad || ad.type !== 'banner') {
+                    return;
+                }
+
+                resizeBanner(slot, iframe, ad);
+
+            });
+
+        });
+
+        document.querySelectorAll('.adsterra-slot').forEach(slot => {
+            observer.observe(slot);
+        });
+
+        window.__NOVELVERSE_ADS_RESIZE_OBSERVER__ = observer;
+
+    }
+
+
+    /* =====================================================
+       13. RESIZE ALL BANNERS
+       ===================================================== */
+
+    function resizeAllBanners() {
+
+        document.querySelectorAll('.adsterra-slot').forEach(slot => {
+
+            const iframe = slot.querySelector('iframe');
+
+            if (!iframe) return;
+
+            const format = slot.dataset.adFormat;
+            const ad = ADSTERRA_ADS[format];
+
+            if (!ad || ad.type !== 'banner') {
                 return;
             }
 
-            createAdIframe(slot, format);
+            resizeBanner(slot, iframe, ad);
 
         });
 
@@ -329,30 +569,134 @@
 
 
     /* =====================================================
-       06. PUBLIC AD LOADER
-       Can be used for dynamically added slots.
+       14. DYNAMIC SLOT DETECTION
+       
+       reader.js စတဲ့ JavaScript ဖိုင်တွေက နောက်မှ
+       ထည့်သွင်းလိုက်တဲ့ Ad Slot တွေကိုလည်း ရှာပေးမည်။
+       ===================================================== */
+
+    function processAddedNode(node) {
+
+        if (!node || node.nodeType !== 1) {
+            return;
+        }
+
+        // Added node itself
+        if (
+            node.matches &&
+            (
+                node.matches('[data-ad-unit]') ||
+                LEGACY_SLOTS[node.id]
+            )
+        ) {
+
+            loadSlot(node);
+
+        }
+
+        // Slots inside added node
+        if (node.querySelectorAll) {
+
+            const descendants = node.querySelectorAll(
+                '[data-ad-unit], [id]'
+            );
+
+            descendants.forEach(slot => {
+
+                if (
+                    slot.hasAttribute('data-ad-unit') ||
+                    LEGACY_SLOTS[slot.id]
+                ) {
+
+                    loadSlot(slot);
+
+                }
+
+            });
+
+        }
+
+    }
+
+
+    function observeDynamicSlots() {
+
+        if (!document.body) return;
+
+        const observer = new MutationObserver(mutations => {
+
+            mutations.forEach(mutation => {
+
+                mutation.addedNodes.forEach(node => {
+                    processAddedNode(node);
+                });
+
+            });
+
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+
+        window.__NOVELVERSE_ADS_MUTATION_OBSERVER__ = observer;
+
+    }
+
+
+    /* =====================================================
+       15. PUBLIC AD LOADER
        ===================================================== */
 
     window.NovelVerseAds = {
+
+        /*
+         * Load a slot manually.
+         *
+         * Example:
+         * NovelVerseAds.load('my-ad-slot', '300x250');
+         */
 
         load: function (slotId, format) {
 
             const slot = document.getElementById(slotId);
 
             if (!slot) {
+
                 console.warn(
                     '[NovelVerse Ads] Slot not found:',
                     slotId
                 );
+
                 return;
+
             }
 
-            // Allow manual reload
-            slot.dataset.adLoaded = 'false';
+            if (!ADSTERRA_ADS[format]) {
 
-            createAdIframe(slot, format);
+                console.warn(
+                    '[NovelVerse Ads] Invalid format:',
+                    format
+                );
+
+                return;
+
+            }
+
+            slot.dataset.adUnit = format;
+
+            loadSlot(slot, format);
 
         },
+
+
+        /*
+         * Reload an existing slot.
+         *
+         * သတိပြုရန်:
+         * Reload လုပ်ခြင်းက Ad Request အသစ်ဖြစ်နိုင်သည်။
+         */
 
         reload: function (slotId) {
 
@@ -360,21 +704,55 @@
 
             if (!slot) return;
 
-            const format =
-                slot.dataset.adUnit ||
-                LEGACY_SLOTS[slot.id];
+            const format = getSlotFormat(slot);
 
-            if (!format) return;
+            if (!format || !ADSTERRA_ADS[format]) {
+                return;
+            }
 
             slot.dataset.adLoaded = 'false';
+            slot.replaceChildren();
 
-            createAdIframe(slot, format);
+            loadSlot(slot, format);
 
         },
+
+
+        /*
+         * Load all available slots again.
+         * Already loaded slots will be skipped.
+         */
+
+        loadAll: function () {
+
+            loadAllAdSlots();
+
+        },
+
+
+        /*
+         * Available ad formats.
+         */
 
         getFormats: function () {
 
             return Object.keys(ADSTERRA_ADS);
+
+        },
+
+
+        /*
+         * Check whether a slot has been loaded.
+         */
+
+        isLoaded: function (slotId) {
+
+            const slot = document.getElementById(slotId);
+
+            return !!(
+                slot &&
+                slot.dataset.adLoaded === 'true'
+            );
 
         }
 
@@ -382,18 +760,27 @@
 
 
     /* =====================================================
-       07. INITIALIZE
+       16. INITIALIZE
        ===================================================== */
 
     function initializeAds() {
 
         loadAllAdSlots();
 
+        observeDynamicSlots();
+
+        observeBannerSizes();
+
         console.log(
-            '[NovelVerse Ads] Ad system initialized.'
+            '[NovelVerse Ads] Version 3.0 initialized.'
+        );
+
+        console.log(
+            '[NovelVerse Ads] Popunder: OFF | Smartlink: OFF | Social Bar: OFF'
         );
 
     }
+
 
     if (document.readyState === 'loading') {
 
