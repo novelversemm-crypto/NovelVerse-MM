@@ -15,15 +15,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="theme.css">
     <link rel="icon" type="image/x-icon" href="./favicon.png">
 </head>
 
 <body class="library-page">
 
-    <!-- =========================================
-         HEADER
-    ========================================== -->
+    <!-- HEADER -->
     <header class="top-header">
 
         <div class="header-inner">
@@ -60,9 +58,7 @@
     </header>
 
 
-    <!-- =========================================
-         MAIN CONTENT
-    ========================================== -->
+    <!-- MAIN CONTENT -->
     <main class="library-main">
 
         <!-- PAGE HEADING -->
@@ -80,9 +76,18 @@
         </section>
 
 
-        <!-- =====================================
-             LIBRARY USER INFO
-        ====================================== -->
+        <!-- AD 1: DISPLAY BANNER 728x90 -->
+        <section class="ad-container ad-display ad-library-header" aria-label="Advertisement">
+            <div
+                id="ad-slot-library-header"
+                class="ad-slot"
+                data-ad-type="display"
+                data-ad-size="728x90"
+            ></div>
+        </section>
+
+
+        <!-- LIBRARY USER INFO -->
         <section class="library-user-card" id="library-user-card">
 
             <div class="library-user-avatar">
@@ -107,9 +112,17 @@
         </section>
 
 
-        <!-- =====================================
-             LOGIN REQUIRED
-        ====================================== -->
+        <!-- AD 2: NATIVE BANNER -->
+        <section class="ad-container ad-native ad-library-native" aria-label="Advertisement">
+            <div
+                id="ad-slot-library-native"
+                class="ad-slot"
+                data-ad-type="native"
+            ></div>
+        </section>
+
+
+        <!-- LOGIN REQUIRED -->
         <section
             class="library-login-required"
             id="library-login-required"
@@ -134,9 +147,7 @@
         </section>
 
 
-        <!-- =====================================
-             LIBRARY CONTENT
-        ====================================== -->
+        <!-- LIBRARY CONTENT -->
         <section class="library-content" id="library-content">
 
             <!-- LIBRARY TOOLBAR -->
@@ -315,9 +326,18 @@
         </section>
 
 
-        <!-- =====================================
-             EXPLORE MORE
-        ====================================== -->
+        <!-- AD 3: DISPLAY BANNER 320x50 -->
+        <section class="ad-container ad-display ad-library-bottom" aria-label="Advertisement">
+            <div
+                id="ad-slot-library-bottom"
+                class="ad-slot"
+                data-ad-type="display"
+                data-ad-size="320x50"
+            ></div>
+        </section>
+
+
+        <!-- EXPLORE MORE -->
         <section class="library-explore-section">
 
             <div class="library-explore-content">
@@ -342,9 +362,7 @@
     </main>
 
 
-    <!-- =========================================
-         BOTTOM NAVIGATION
-    ========================================== -->
+    <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
         <a href="index.html" class="nav-item">
@@ -370,13 +388,11 @@
     </nav>
 
 
-    <!-- JAVASCRIPT WILL BE ADDED IN THE JS PHASE -->
-
+    <!-- JAVASCRIPT -->
+    <script src="ads.js"></script>
     <script src="coin.js"></script>
-
     <script src="auth.js"></script>
-
     <script src="library.js"></script>
-    
+
 </body>
 </html>
