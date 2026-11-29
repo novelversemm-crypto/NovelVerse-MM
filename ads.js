@@ -1,36 +1,32 @@
 
 /* =========================================================
-   NOVELVERSE MM — ADSTERRA DISPLAY BANNER SYSTEM
-   Version: 3.0
+   NOVELVERSE MM — ADSTERRA MONETIZATION SYSTEM
+   Version: 4.0
 
-   DISPLAY BANNERS ONLY
-   - 728x90
+   DISPLAY BANNERS:
    - 468x60
-   - 300x250
    - 320x50
-   - 160x600
 
-   Native Banner: DISABLED
-   Popunder: DISABLED
-   Smartlink: DISABLED
-   Social Bar: DISABLED
+   NATIVE BANNER:
+   - Adsterra Native Banner
 
-   Loading method:
-   Original iframe.srcdoc method
+   DISABLED:
+   - Popunder
+   - Smartlink
+   - Social Bar
+
+   Loading:
+   - Original Adsterra iframe.srcdoc method
+   - Separate iframe for each ad slot
+   - Dynamic slot detection
    ========================================================= */
 
 
 /* =========================================================
-   01. ADSTERRA DISPLAY BANNER CONFIGURATION
+   01. DISPLAY BANNER CONFIGURATION
    ========================================================= */
 
 const ADSTERRA_DISPLAY_BANNERS = {
-
-    "728x90": {
-        key: "16c68e3aefaacecc435c1bf4c390e7b8",
-        width: 728,
-        height: 90
-    },
 
     "468x60": {
         key: "5674f74bbf5edf19e02d04b5f5a8a300",
@@ -38,183 +34,153 @@ const ADSTERRA_DISPLAY_BANNERS = {
         height: 60
     },
 
-    "300x250": {
-        key: "ed33632dcdf22322f7ed9d69595ff5e4",
-        width: 300,
-        height: 250
-    },
-
     "320x50": {
         key: "d9ecc4ee5678a5a8064de13832714bed",
         width: 320,
         height: 50
-    },
-
-    "160x600": {
-        key: "c21aa6dfb6ac3d9311f1e2747b8439ee",
-        width: 160,
-        height: 600
     }
 
 };
 
 
 /* =========================================================
-   02. LEGACY SLOT FALLBACK
-   data-ad-unit မရှိတဲ့ Slot များအတွက်သာ အသုံးပြုမည်။
+   02. NATIVE BANNER CONFIGURATION
    ========================================================= */
 
-const ADSTERRA_SLOT_DEFAULTS = {
+const ADSTERRA_NATIVE_BANNER = {
 
-    "ad-slot-header": "728x90",
+    key: "372f446d4356df7eafe748842152e836",
 
-    "ad-slot-middle": "300x250",
+    script:
+        "https://bauval.org/21/372f446d4356df7eafe748842152e836",
 
-    "ad-slot-bottom": "320x50",
+    container:
+        "container-372f446d4356df7eafe748842152e836",
 
-    "ad-slot-hero": "300x250",
-
-    "ad-slot-status": "468x60",
-
-    "ad-slot-grid": "300x250",
-
-    "ad-slot-popular": "300x250",
-
-    "ad-slot-popular-bottom": "468x60",
-
-    "ad-slot-grid-bottom": "320x50",
-
-    "ad-slot-reader-start": "468x60",
-
-    "ad-slot-reader-first": "468x60",
-
-    "ad-slot-reader-middle": "300x250",
-
-    "ad-slot-reader-second": "468x60",
-
-    "ad-slot-reader-end": "468x60",
-
-    "ad-slot-library-header": "728x90",
-
-    "ad-slot-library-native": "300x250",
-
-    "ad-slot-library-bottom": "320x50",
-
-    "ad-slot-profile-header": "320x50",
-
-    "ad-slot-profile-native": "320x50",
-
-    "ad-slot-topup-header": "320x50",
-
-    "ad-slot-topup-native": "320x50"
+    height: 250
 
 };
 
 
 /* =========================================================
-   03. GET BANNER CONFIGURATION
+   03. NATIVE SLOT IDs
+   data-ad-unit မရှိသည့်အခါ အသုံးပြုမည်။
    ========================================================= */
 
-function getAdsterraBannerConfig(slot) {
+const ADSTERRA_NATIVE_SLOT_IDS = [
+
+    "ad-slot-hero",
+    "ad-slot-status",
+
+    "ad-slot-reader-start",
+    "ad-slot-reader-end",
+
+    "ad-slot-library-native",
+    "ad-slot-profile-native",
+    "ad-slot-topup-native"
+
+];
+
+
+/* =========================================================
+   04. DISPLAY SLOT DEFAULTS
+   data-ad-unit မရှိသည့် Display Slot များအတွက်
+   ========================================================= */
+
+const ADSTERRA_SLOT_DEFAULTS = {
+
+    // General
+    "ad-slot-header": "468x60",
+    "ad-slot-middle": "320x50",
+    "ad-slot-bottom": "320x50",
+    "ad-slot-grid": "320x50",
+    "ad-slot-popular": "468x60",
+
+    // Additional
+    "ad-slot-popular-bottom": "468x60",
+    "ad-slot-grid-bottom": "320x50",
+
+    // Reader
+    "ad-slot-reader-first": "468x60",
+    "ad-slot-reader-middle": "320x50",
+    "ad-slot-reader-second": "468x60",
+
+    // Library
+    "ad-slot-library-header": "320x50",
+    "ad-slot-library-bottom": "320x50",
+
+    // Profile
+    "ad-slot-profile-header": "320x50",
+
+    // Top Up
+    "ad-slot-topup-header": "320x50"
+
+};
+
+
+/* =========================================================
+   05. DETECT AD TYPE
+   ========================================================= */
+
+function getAdsterraAdConfig(slot) {
 
     if (!slot) return null;
 
-    let unit = slot.dataset.adUnit || "";
+    const unit = (slot.dataset.adUnit || "")
+        .toLowerCase()
+        .trim();
 
-    unit = unit.toLowerCase().trim();
-
-    // Native Banner ကို Display Banner အဖြစ် ပြောင်းမည်။
+    // Explicit Native setting
     if (
         unit === "native" ||
         unit === "nativebanner" ||
         unit === "native-banner"
     ) {
-        unit = "";
+        return {
+            type: "native",
+            config: ADSTERRA_NATIVE_BANNER
+        };
     }
 
-    // data-ad-unit မှ အရွယ်အစားရယူမည်။
-    const supportedSizes = [
-        "728x90",
-        "468x60",
-        "300x250",
-        "320x50",
-        "160x600"
-    ];
-
-    if (supportedSizes.includes(unit)) {
-        return ADSTERRA_DISPLAY_BANNERS[unit];
-    }
-
-    // data-ad-unit မရှိပါက Slot ID အလိုက် ရွေးမည်။
-    const fallbackSize =
-        ADSTERRA_SLOT_DEFAULTS[slot.id] || "300x250";
-
-    return ADSTERRA_DISPLAY_BANNERS[fallbackSize];
-
-}
-
-
-/* =========================================================
-   04. LOAD DISPLAY BANNER INTO SLOT
-   Original iframe.srcdoc method
-   ========================================================= */
-
-function loadBannerAdsById(slotId, adKey, width, height) {
-
-    const slots = document.querySelectorAll(
-        `[id="${slotId}"]`
-    );
-
-    if (!slots || slots.length === 0) return;
-
-    slots.forEach(slot => {
-
-        loadAdsterraBanner(slot, {
-            key: adKey,
-            width: width,
-            height: height
-        });
-
-    });
-
-}
-
-
-/* =========================================================
-   05. MAIN DISPLAY BANNER LOADER
-   ========================================================= */
-
-function loadAdsterraBanner(slot, config) {
-
-    if (!slot || !config) return;
-
-    // တစ်ကြိမ် Load ပြီးသားဆို ထပ်မလုပ်ပါ။
-    if (slot.dataset.adLoaded === "true") return;
-
-    // လက်ရှိ Slot အရွယ်အစား သတ်မှတ်ခြင်း။
-    const width = Number(config.width);
-    const height = Number(config.height);
-
+    // Explicit Display setting
     if (
-        !config.key ||
-        !Number.isFinite(width) ||
-        !Number.isFinite(height)
+        unit === "320x50" ||
+        unit === "468x60"
     ) {
-        return;
+        return {
+            type: "display",
+            config: ADSTERRA_DISPLAY_BANNERS[unit]
+        };
     }
 
-    slot.dataset.adLoaded = "true";
+    // Legacy Native Slot IDs
+    if (ADSTERRA_NATIVE_SLOT_IDS.includes(slot.id)) {
 
-    // Slot အတွင်း အရင် Content ကိုရှင်းမည်။
-    slot.innerHTML = "";
+        return {
+            type: "native",
+            config: ADSTERRA_NATIVE_BANNER
+        };
 
-    slot.style.display = "flex";
-    slot.style.justifyContent = "center";
-    slot.style.alignItems = "center";
-    slot.style.width = "100%";
-    slot.style.overflow = "hidden";
+    }
 
-    // သီးခြား iframe တစ်ခု ဖန်တီးမည်။
+    // Display fallback
+    const fallbackSize =
+        ADSTERRA_SLOT_DEFAULTS[slot.id] || "320x50";
+
+    return {
+        type: "display",
+        config: ADSTERRA_DISPLAY_BANNERS[fallbackSize]
+    };
+
+}
+
+
+/* =========================================================
+   06. CREATE IFRAME
+   ========================================================= */
+
+function createAdsterraIframe(width, height) {
+
     const iframe = document.createElement("iframe");
 
     iframe.width = "100%";
@@ -223,8 +189,9 @@ function loadAdsterraBanner(slot, config) {
     iframe.title = "Advertisement";
 
     iframe.loading = "lazy";
-
     iframe.scrolling = "no";
+
+    iframe.setAttribute("frameborder", "0");
 
     iframe.style.display = "block";
     iframe.style.width = "100%";
@@ -235,9 +202,25 @@ function loadAdsterraBanner(slot, config) {
     iframe.style.margin = "0 auto";
     iframe.style.background = "transparent";
 
-    iframe.setAttribute("frameborder", "0");
+    return iframe;
 
-    // Adsterra Script ကို iframe အတွင်း သီးခြားထည့်မည်။
+}
+
+
+/* =========================================================
+   07. LOAD DISPLAY BANNER
+   Original Adsterra Display Script
+   ========================================================= */
+
+function loadDisplayBanner(slot, config) {
+
+    if (!slot || !config) return;
+
+    const iframe = createAdsterraIframe(
+        config.width,
+        config.height
+    );
+
     iframe.srcdoc = `
         <!DOCTYPE html>
         <html>
@@ -273,8 +256,8 @@ function loadAdsterraBanner(slot, config) {
                 atOptions = {
                     'key': '${config.key}',
                     'format': 'iframe',
-                    'height': ${height},
-                    'width': ${width},
+                    'height': ${config.height},
+                    'width': ${config.width},
                     'params': {}
                 };
             <\/script>
@@ -289,14 +272,133 @@ function loadAdsterraBanner(slot, config) {
         </html>
     `;
 
-    // Slot ထဲသို့ iframe ထည့်မည်။
     slot.appendChild(iframe);
 
 }
 
 
 /* =========================================================
-   06. AUTO SCAN ALL AD SLOTS
+   08. LOAD NATIVE BANNER
+   Original Adsterra Native Script
+   ========================================================= */
+
+function loadNativeBanner(slot, config) {
+
+    if (!slot || !config) return;
+
+    const iframe = createAdsterraIframe(
+        600,
+        config.height
+    );
+
+    iframe.srcdoc = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+
+            <meta
+                name="viewport"
+                content="width=device-width, initial-scale=1.0"
+            >
+
+            <style>
+                * {
+                    box-sizing: border-box;
+                }
+
+                html,
+                body {
+                    width: 100%;
+                    min-height: 100%;
+                    margin: 0;
+                    padding: 0;
+                    overflow-x: hidden;
+                    background: transparent;
+                }
+
+                body {
+                    text-align: center;
+                }
+
+                #${config.container} {
+                    width: 100%;
+                    max-width: 100%;
+                    margin: 0 auto;
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <script
+                async
+                fetchpriority="high"
+                data-cfasync="false"
+                src="${config.script}">
+            <\/script>
+
+            <div id="${config.container}"></div>
+
+        </body>
+        </html>
+    `;
+
+    slot.appendChild(iframe);
+
+}
+
+
+/* =========================================================
+   09. MAIN AD SLOT LOADER
+   ========================================================= */
+
+function loadAdsterraSlot(slot, forceReload = false) {
+
+    if (!slot) return;
+
+    // Already loaded
+    if (
+        slot.dataset.adLoaded === "true" &&
+        !forceReload
+    ) {
+        return;
+    }
+
+    const ad = getAdsterraAdConfig(slot);
+
+    if (!ad || !ad.config) return;
+
+    // Mark as loaded
+    slot.dataset.adLoaded = "true";
+    slot.dataset.adType = ad.type;
+
+    // Clear old content
+    slot.innerHTML = "";
+
+    // Slot styling
+    slot.style.display = "flex";
+    slot.style.justifyContent = "center";
+    slot.style.alignItems = "center";
+    slot.style.width = "100%";
+    slot.style.overflow = "hidden";
+
+    // Load correct ad type
+    if (ad.type === "native") {
+
+        loadNativeBanner(slot, ad.config);
+
+    } else {
+
+        loadDisplayBanner(slot, ad.config);
+
+    }
+
+}
+
+
+/* =========================================================
+   10. LOAD ALL AD SLOTS
    ========================================================= */
 
 function loadAllAdSlots() {
@@ -307,13 +409,7 @@ function loadAllAdSlots() {
 
     slots.forEach(slot => {
 
-        if (slot.dataset.adLoaded === "true") return;
-
-        const config = getAdsterraBannerConfig(slot);
-
-        if (!config) return;
-
-        loadAdsterraBanner(slot, config);
+        loadAdsterraSlot(slot);
 
     });
 
@@ -321,9 +417,29 @@ function loadAllAdSlots() {
 
 
 /* =========================================================
-   07. DYNAMIC SLOT OBSERVER
-   Reader.js မှ နောက်မှ ထည့်သွင်းသော Slot များကို
-   အလိုအလျောက် ရှာဖွေ Load လုပ်မည်။
+   11. LEGACY DIRECT LOADER
+   Keep compatibility with old function calls
+   ========================================================= */
+
+function loadBannerAdsById(slotId, adKey, width, height) {
+
+    const slots = document.querySelectorAll(
+        `[id="${slotId}"]`
+    );
+
+    slots.forEach(slot => {
+
+        // Use the slot's configured ad type.
+        loadAdsterraSlot(slot);
+
+    });
+
+}
+
+
+/* =========================================================
+   12. DYNAMIC SLOT OBSERVER
+   Reader.js မှ နောက်မှ ထည့်လာသော Slot များ
    ========================================================= */
 
 let adSlotObserver = null;
@@ -344,16 +460,17 @@ function observeDynamicAdSlots() {
 
                 if (node.nodeType !== 1) return;
 
+                // Added node itself is an ad slot
                 if (
                     node.matches &&
-                    (
-                        node.matches("[data-ad-unit]") ||
-                        node.matches("[id^='ad-slot-']")
+                    node.matches(
+                        "[data-ad-unit], [id^='ad-slot-']"
                     )
                 ) {
                     shouldScan = true;
                 }
 
+                // Added node contains ad slots
                 if (
                     node.querySelector &&
                     node.querySelector(
@@ -384,32 +501,32 @@ function observeDynamicAdSlots() {
 
 
 /* =========================================================
-   08. INITIALIZE AD SYSTEM
+   13. INITIALIZE AD SYSTEM
    ========================================================= */
 
 function initializeAdsterraSystem() {
 
-    // Page ပေါ်ရှိ Ad Slot အားလုံးကို Load မည်။
     loadAllAdSlots();
 
-    // နောက်မှ ထပ်ထည့်လာမည့် Slot များကို စောင့်ကြည့်မည်။
     observeDynamicAdSlots();
 
 }
 
 
 /* =========================================================
-   09. PUBLIC API
+   14. PUBLIC API
    ========================================================= */
 
 window.NovelVerseAds = {
 
+    // Load any new/unloaded ad slots
     load: function () {
 
         loadAllAdSlots();
 
     },
 
+    // Reload one slot or all slots
     reload: function (slotId) {
 
         if (slotId) {
@@ -424,22 +541,31 @@ window.NovelVerseAds = {
 
                 slot.innerHTML = "";
 
-                const config = getAdsterraBannerConfig(slot);
-
-                if (config) {
-                    loadAdsterraBanner(slot, config);
-                }
+                loadAdsterraSlot(slot, true);
 
             });
 
         } else {
 
-            loadAllAdSlots();
+            const slots = document.querySelectorAll(
+                "[data-ad-unit], [id^='ad-slot-']"
+            );
+
+            slots.forEach(slot => {
+
+                slot.dataset.adLoaded = "false";
+
+                slot.innerHTML = "";
+
+                loadAdsterraSlot(slot, true);
+
+            });
 
         }
 
     },
 
+    // Load a specific slot
     loadBanner: function (slotId) {
 
         const slots = document.querySelectorAll(
@@ -448,11 +574,7 @@ window.NovelVerseAds = {
 
         slots.forEach(slot => {
 
-            const config = getAdsterraBannerConfig(slot);
-
-            if (config) {
-                loadAdsterraBanner(slot, config);
-            }
+            loadAdsterraSlot(slot);
 
         });
 
@@ -462,7 +584,7 @@ window.NovelVerseAds = {
 
 
 /* =========================================================
-   10. START
+   15. START
    ========================================================= */
 
 if (document.readyState === "loading") {
