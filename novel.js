@@ -1,7 +1,10 @@
+
 // ==========================================
 // NOVELVERSE - NOVEL DETAILS SYSTEM
 // Library + Share + Chapter Management
 // Premium / Free Chapter UI
+// Chapter Pagination: 30 Chapters / Page
+// Stable Newest / Oldest Sorting
 // ==========================================
 
 
@@ -14,6 +17,7 @@ let currentNovelData = null;
 let currentNovelSlug = null;
 
 let chaptersData = [];
+let allChaptersData = [];
 
 let isAscending = false;
 let currentChapterPage = 1;
@@ -147,6 +151,17 @@ function getNovelSlug(novel) {
 }
 
 
+// Chapter Number ကို Number ပြောင်းရန်
+
+function getChapterNumberValue(chapter) {
+
+    const number = Number(chapter?.chapter_number);
+
+    return Number.isFinite(number) ? number : 0;
+
+}
+
+
 // ==========================================
 // PREMIUM CHAPTER CHECK
 // ==========================================
@@ -192,9 +207,7 @@ function getChapterStatusHTML(chapter) {
 
     }
 
-
     // Free Chapter
-    // is_premium false သို့မဟုတ် property မပါလျှင် Free
 
     return `
         <span
@@ -228,7 +241,6 @@ function getChapterStatusHTML(chapter) {
 function updateNovelSEO(novel) {
 
     const title = novel.title || 'Novel Details';
-
     const synopsis = novel.synopsis || 'NovelVerse MM';
 
     const cover = getSafeNovelCover(
@@ -242,32 +254,22 @@ function updateNovelSEO(novel) {
     const metaUpdates = {
 
         'page-description': description,
-
         'og-title': `${title} | NovelVerse MM`,
-
         'og-description': description,
-
         'og-image': cover,
-
         'og-url': window.location.href,
-
         'twitter-title': `${title} | NovelVerse MM`,
-
         'twitter-description': description,
-
         'twitter-image': cover
 
     };
-
 
     Object.entries(metaUpdates).forEach(([id, value]) => {
 
         const element = document.getElementById(id);
 
         if (element && value) {
-
             element.setAttribute('content', value);
-
         }
 
     });
@@ -276,7 +278,36 @@ function updateNovelSEO(novel) {
 
 
 // ==========================================
-// 5. FETCH NOVEL DATA
+// 5. CHAPTER SORTING DATA
+// ==========================================
+
+// မူလ Chapter Data ကို မပြောင်းဘဲ
+// လိုအပ်သလို Copy ယူပြီး Sort လုပ်မည်။
+
+function applyChapterSorting() {
+
+    chaptersData = [...allChaptersData];
+
+    chaptersData.sort((a, b) => {
+
+        const numA = getChapterNumberValue(a);
+        const numB = getChapterNumberValue(b);
+
+        if (numA === numB) {
+            return 0;
+        }
+
+        return isAscending
+            ? numA - numB
+            : numB - numA;
+
+    });
+
+}
+
+
+// ==========================================
+// 6. FETCH NOVEL DATA
 // ==========================================
 
 async function fetchNovelData(novelId) {
@@ -303,9 +334,7 @@ async function fetchNovelData(novelId) {
 
         }
 
-
         const data = await response.json();
-
 
         // Array နှင့် Object Data နှစ်မျိုးလုံး Support
 
@@ -337,11 +366,8 @@ async function fetchNovelData(novelId) {
                 }
 
                 return {
-
                     ...novel,
-
                     id: novel.id || key
-
                 };
 
             }).filter(Boolean);
@@ -369,17 +395,13 @@ async function fetchNovelData(novelId) {
         if (!novel) {
 
             if (headerContainer) {
-
                 headerContainer.innerHTML =
                     '<p>Novel ရှာမတွေ့ပါ။</p>';
-
             }
 
             if (listContainer) {
-
                 listContainer.innerHTML =
                     '<p class="empty-msg">စာစဉ်များ မရှိသေးပါ။</p>';
-
             }
 
             const countEl = document.getElementById(
@@ -390,7 +412,10 @@ async function fetchNovelData(novelId) {
                 countEl.textContent = '0';
             }
 
+            allChaptersData = [];
             chaptersData = [];
+
+            currentChapterPage = 1;
 
             renderChapterPagination(0);
 
@@ -402,7 +427,6 @@ async function fetchNovelData(novelId) {
         // Current Novel Data
 
         currentNovelData = novel;
-
         currentNovelSlug = getNovelSlug(novel);
 
 
@@ -436,7 +460,6 @@ async function fetchNovelData(novelId) {
                     novel.coverUrl || novel.cover
                 )
             );
-
 
             headerContainer.innerHTML = `
 
@@ -499,9 +522,9 @@ async function fetchNovelData(novelId) {
         }
 
 
-        // Chapter Data
+        // Original Chapter Data
 
-        chaptersData = (
+        allChaptersData = (
 
             novel.chapters &&
             Array.isArray(novel.chapters)
@@ -513,19 +536,10 @@ async function fetchNovelData(novelId) {
             : [];
 
 
-        // Chapter Sorting
+        // Apply Default Sorting
+        // Default = Newest First
 
-        chaptersData.sort((a, b) => {
-
-            const numA = Number(a.chapter_number) || 0;
-
-            const numB = Number(b.chapter_number) || 0;
-
-            return isAscending
-                ? numA - numB
-                : numB - numA;
-
-        });
+        applyChapterSorting();
 
 
         // Chapter Count
@@ -535,9 +549,7 @@ async function fetchNovelData(novelId) {
         );
 
         if (countEl) {
-
             countEl.textContent = chaptersData.length;
-
         }
 
 
@@ -561,7 +573,6 @@ async function fetchNovelData(novelId) {
             error
         );
 
-
         if (headerContainer) {
 
             headerContainer.innerHTML = `
@@ -569,7 +580,6 @@ async function fetchNovelData(novelId) {
             `;
 
         }
-
 
         if (listContainer) {
 
@@ -581,8 +591,10 @@ async function fetchNovelData(novelId) {
 
         }
 
-
+        allChaptersData = [];
         chaptersData = [];
+
+        currentChapterPage = 1;
 
         const countEl = document.getElementById(
             'chapter-count'
@@ -600,7 +612,7 @@ async function fetchNovelData(novelId) {
 
 
 // ==========================================
-// 6. NOVEL ACTION EVENT LISTENERS
+// 7. NOVEL ACTION EVENT LISTENERS
 // ==========================================
 
 function setupNovelActionListeners() {
@@ -651,7 +663,7 @@ function setupNovelActionListeners() {
 
 
 // ==========================================
-// 7. CHECK NOVEL LIBRARY STATUS
+// 8. CHECK NOVEL LIBRARY STATUS
 // ==========================================
 
 async function checkNovelLibraryStatus() {
@@ -673,7 +685,6 @@ async function checkNovelLibraryStatus() {
 
     }
 
-
     try {
 
         if (
@@ -683,13 +694,11 @@ async function checkNovelLibraryStatus() {
             return;
         }
 
-
         const session = window.getAuthSession();
 
         if (!session || !session.token) {
             return;
         }
-
 
         const result = await window.authApiRequest(
             'getUserLibrary',
@@ -697,7 +706,6 @@ async function checkNovelLibraryStatus() {
                 token: session.token
             }
         );
-
 
         const libraryData = (
 
@@ -708,7 +716,6 @@ async function checkNovelLibraryStatus() {
 
         );
 
-
         if (!Array.isArray(libraryData)) {
 
             throw new Error(
@@ -717,13 +724,11 @@ async function checkNovelLibraryStatus() {
 
         }
 
-
         // Saved Novel ID / Slug စစ်ဆေးခြင်း
 
         isNovelSaved = libraryData.some(item => {
 
             let savedSlug = '';
-
 
             if (typeof item === 'string') {
 
@@ -746,7 +751,6 @@ async function checkNovelLibraryStatus() {
 
             }
 
-
             return (
                 String(savedSlug).trim() ===
                 String(currentNovelSlug).trim()
@@ -754,9 +758,7 @@ async function checkNovelLibraryStatus() {
 
         });
 
-
         updateNovelLibraryButton();
-
 
     } catch (error) {
 
@@ -771,7 +773,7 @@ async function checkNovelLibraryStatus() {
 
 
 // ==========================================
-// 8. UPDATE LIBRARY BUTTON UI
+// 9. UPDATE LIBRARY BUTTON UI
 // ==========================================
 
 function updateNovelLibraryButton() {
@@ -788,9 +790,7 @@ function updateNovelLibraryButton() {
         'novel-library-text'
     );
 
-
     if (!button) return;
-
 
     if (isLibraryButtonLoading) {
 
@@ -804,9 +804,7 @@ function updateNovelLibraryButton() {
 
     }
 
-
     button.disabled = false;
-
 
     if (isNovelSaved) {
 
@@ -825,22 +823,13 @@ function updateNovelLibraryButton() {
             'Remove from My Library'
         );
 
-
         if (icon) {
-
-            icon.className =
-                'fa-solid fa-bookmark';
-
+            icon.className = 'fa-solid fa-bookmark';
         }
-
 
         if (text) {
-
-            text.textContent =
-                'Library ထဲမှ ဖယ်ရှားရန်';
-
+            text.textContent = 'Library ထဲမှ ဖယ်ရှားရန်';
         }
-
 
     } else {
 
@@ -859,20 +848,12 @@ function updateNovelLibraryButton() {
             'Add to My Library'
         );
 
-
         if (icon) {
-
-            icon.className =
-                'fa-regular fa-bookmark';
-
+            icon.className = 'fa-regular fa-bookmark';
         }
 
-
         if (text) {
-
-            text.textContent =
-                'My Library ထဲသိမ်းရန်';
-
+            text.textContent = 'My Library ထဲသိမ်းရန်';
         }
 
     }
@@ -881,7 +862,7 @@ function updateNovelLibraryButton() {
 
 
 // ==========================================
-// 9. LIBRARY BUTTON CLICK
+// 10. LIBRARY BUTTON CLICK
 // ==========================================
 
 async function handleNovelLibraryClick() {
@@ -893,7 +874,6 @@ async function handleNovelLibraryClick() {
         return;
 
     }
-
 
     // Login မဝင်ထားပါက Profile Page သို့ပို့မည်
 
@@ -908,14 +888,11 @@ async function handleNovelLibraryClick() {
 
     }
 
-
     if (isLibraryButtonLoading) return;
-
 
     isLibraryButtonLoading = true;
 
     updateNovelLibraryButton();
-
 
     try {
 
@@ -927,7 +904,6 @@ async function handleNovelLibraryClick() {
                 'ဒီ Novel ကို Library ထဲမှ ဖယ်ရှားမှာ သေချာပါသလား။'
             );
 
-
             if (!confirmed) {
 
                 isLibraryButtonLoading = false;
@@ -937,7 +913,6 @@ async function handleNovelLibraryClick() {
                 return;
 
             }
-
 
             const session = window.getAuthSession();
 
@@ -949,7 +924,6 @@ async function handleNovelLibraryClick() {
 
             }
 
-
             await window.authApiRequest(
                 'removeFromLibrary',
                 {
@@ -958,14 +932,11 @@ async function handleNovelLibraryClick() {
                 }
             );
 
-
             isNovelSaved = false;
-
 
             alert(
                 'Library ထဲမှ ဖယ်ရှားပြီးပါပြီ။'
             );
-
 
         } else {
 
@@ -981,11 +952,9 @@ async function handleNovelLibraryClick() {
 
             }
 
-
             const result = await window.addNovelToLibrary(
                 currentNovelSlug
             );
-
 
             if (!result || result.success !== true) {
 
@@ -996,9 +965,7 @@ async function handleNovelLibraryClick() {
 
             }
 
-
             isNovelSaved = true;
-
 
             alert(
                 result.message ||
@@ -1007,7 +974,6 @@ async function handleNovelLibraryClick() {
 
         }
 
-
     } catch (error) {
 
         console.error(
@@ -1015,12 +981,10 @@ async function handleNovelLibraryClick() {
             error
         );
 
-
         alert(
             error.message ||
             'Library ပြောင်းလဲရာတွင် အမှားအယွင်း ရှိပါသည်။'
         );
-
 
     } finally {
 
@@ -1034,7 +998,7 @@ async function handleNovelLibraryClick() {
 
 
 // ==========================================
-// 10. SHARE CURRENT NOVEL
+// 11. SHARE CURRENT NOVEL
 // ==========================================
 
 async function shareCurrentNovel() {
@@ -1051,7 +1015,6 @@ async function shareCurrentNovel() {
 
     }
 
-
     const title = String(
         currentNovelData.title || 'NovelVerse MM'
     );
@@ -1061,11 +1024,9 @@ async function shareCurrentNovel() {
     const shareText =
         `${title} ကို NovelVerse MM မှာ ဖတ်ရှုလိုက်ပါ။`;
 
-
     if (button) {
         button.disabled = true;
     }
-
 
     try {
 
@@ -1078,9 +1039,7 @@ async function shareCurrentNovel() {
                 await navigator.share({
 
                     title: `${title} | NovelVerse MM`,
-
                     text: shareText,
-
                     url: shareUrl
 
                 });
@@ -1088,9 +1047,6 @@ async function shareCurrentNovel() {
                 return;
 
             } catch (error) {
-
-                // User က Share Window ပိတ်လိုက်လျှင်
-                // အခြားနည်းလမ်းသို့ မပြောင်းပါ
 
                 if (error.name === 'AbortError') {
                     return;
@@ -1101,7 +1057,6 @@ async function shareCurrentNovel() {
             }
 
         }
-
 
         // Clipboard API
 
@@ -1122,7 +1077,6 @@ async function shareCurrentNovel() {
 
         }
 
-
         // Clipboard Fallback
 
         const textArea = document.createElement(
@@ -1132,7 +1086,6 @@ async function shareCurrentNovel() {
         textArea.value = shareUrl;
 
         textArea.style.position = 'fixed';
-
         textArea.style.left = '-9999px';
 
         textArea.setAttribute(
@@ -1147,7 +1100,6 @@ async function shareCurrentNovel() {
         const copied = document.execCommand('copy');
 
         textArea.remove();
-
 
         if (copied) {
 
@@ -1164,7 +1116,6 @@ async function shareCurrentNovel() {
 
         }
 
-
     } catch (error) {
 
         console.error(
@@ -1172,12 +1123,10 @@ async function shareCurrentNovel() {
             error
         );
 
-
         prompt(
             'Novel Link ကို Copy လုပ်ပါ။',
             shareUrl
         );
-
 
     } finally {
 
@@ -1191,9 +1140,9 @@ async function shareCurrentNovel() {
 
 
 // ==========================================
-// 11. RENDER CHAPTERS
+// 12. RENDER CHAPTERS
 // PREMIUM / FREE UI
-// PAGINATION
+// 30 CHAPTERS PER PAGE
 // ==========================================
 
 function renderChapters() {
@@ -1203,7 +1152,6 @@ function renderChapters() {
     );
 
     if (!listContainer) return;
-
 
     if (chaptersData.length === 0) {
 
@@ -1219,16 +1167,24 @@ function renderChapters() {
 
     }
 
+    const totalPages = Math.ceil(
+        chaptersData.length / chaptersPerPage
+    );
+
+    // Page Number ကို မှန်ကန်သော Range အတွင်း ထားမည်
+
+    currentChapterPage = Math.min(
+        Math.max(1, currentChapterPage),
+        totalPages
+    );
 
     const startIndex =
         (currentChapterPage - 1) * chaptersPerPage;
-
 
     const currentChapters = chaptersData.slice(
         startIndex,
         startIndex + chaptersPerPage
     );
-
 
     listContainer.innerHTML = currentChapters.map(ch => {
 
@@ -1248,11 +1204,9 @@ function renderChapters() {
             chapterNumber
         );
 
-
         const readerUrl =
             `reader.html?novel_id=${novelId}` +
             `&id=${chapterId}`;
-
 
         // Premium / Free Status
 
@@ -1260,20 +1214,13 @@ function renderChapters() {
 
         const statusHTML = getChapterStatusHTML(ch);
 
-
-        // Chapter label
-
         const chapterLabel = escapeNovelHtml(
             chapterNumber
         );
 
-
-        // Screen reader status
-
         const statusLabel = isPremium
             ? 'Premium Chapter'
             : 'Free Chapter';
-
 
         return `
 
@@ -1305,7 +1252,6 @@ function renderChapters() {
 
                 </div>
 
-
                 <div
                     class="ch-date chapter-status-wrapper"
                     style="
@@ -1335,15 +1281,76 @@ function renderChapters() {
 
     }).join('');
 
-
     renderChapterPagination(chaptersData.length);
 
 }
 
 
 // ==========================================
-// 12. CHAPTER PAGINATION
+// 13. CHAPTER PAGINATION
+// COMPACT PAGE NUMBERS
 // ==========================================
+
+// ဥပမာ:
+// 1 2 3 4 5 ... 20
+// 1 ... 8 9 10 11 12 ... 20
+
+function getVisibleChapterPages(totalPages, currentPage) {
+
+    const pages = [];
+
+    const addPage = page => {
+
+        if (
+            page >= 1 &&
+            page <= totalPages &&
+            !pages.includes(page)
+        ) {
+            pages.push(page);
+        }
+
+    };
+
+    // ပထမ Page
+
+    addPage(1);
+
+    // လက်ရှိ Page အနီးတစ်ဝိုက်
+
+    for (
+        let page = currentPage - 2;
+        page <= currentPage + 2;
+        page++
+    ) {
+
+        addPage(page);
+
+    }
+
+    // နောက်ဆုံး Page
+
+    addPage(totalPages);
+
+    pages.sort((a, b) => a - b);
+
+    // Ellipsis ထည့်မည်
+
+    const result = [];
+
+    for (let i = 0; i < pages.length; i++) {
+
+        if (i > 0 && pages[i] - pages[i - 1] > 1) {
+            result.push('...');
+        }
+
+        result.push(pages[i]);
+
+    }
+
+    return result;
+
+}
+
 
 function renderChapterPagination(totalItems) {
 
@@ -1353,15 +1360,27 @@ function renderChapterPagination(totalItems) {
 
     if (!paginationContainer) return;
 
-
-    const totalPages = Math.max(
-        1,
-        Math.ceil(totalItems / chaptersPerPage)
+    const totalPages = Math.ceil(
+        totalItems / chaptersPerPage
     );
 
+    // Chapter မရှိလျှင် သို့မဟုတ် Page တစ်မျက်နှာတည်းရှိလျှင်
+    // Pagination ကို မပြပါ
+
+    if (totalPages <= 1) {
+
+        paginationContainer.innerHTML = '';
+
+        return;
+
+    }
+
+    const visiblePages = getVisibleChapterPages(
+        totalPages,
+        currentChapterPage
+    );
 
     let paginationHTML = '';
-
 
     // Previous Button
 
@@ -1370,10 +1389,7 @@ function renderChapterPagination(totalItems) {
         <button
             type="button"
             onclick="changeChapterPage(${currentChapterPage - 1})"
-            ${currentChapterPage === 1
-                ? 'disabled style="opacity:0.5; cursor:not-allowed;"'
-                : ''
-            }
+            ${currentChapterPage === 1 ? 'disabled' : ''}
             aria-label="Previous Page"
             style="
                 background:var(--card-bg);
@@ -1381,7 +1397,8 @@ function renderChapterPagination(totalItems) {
                 border:1px solid var(--border-color);
                 padding:6px 12px;
                 border-radius:8px;
-                cursor:pointer;
+                cursor:${currentChapterPage === 1 ? 'not-allowed' : 'pointer'};
+                opacity:${currentChapterPage === 1 ? '0.5' : '1'};
             "
         >
 
@@ -1394,37 +1411,56 @@ function renderChapterPagination(totalItems) {
 
     // Page Numbers
 
-    for (let i = 1; i <= totalPages; i++) {
+    visiblePages.forEach(page => {
+
+        if (page === '...') {
+
+            paginationHTML += `
+
+                <span
+                    aria-hidden="true"
+                    style="
+                        color:var(--text-secondary, #aaa);
+                        padding:6px 4px;
+                        user-select:none;
+                    "
+                >
+                    ...
+                </span>
+
+            `;
+
+            return;
+
+        }
+
+        const isActive = page === currentChapterPage;
 
         paginationHTML += `
 
             <button
                 type="button"
-                onclick="changeChapterPage(${i})"
-                ${i === currentChapterPage
-                    ? 'aria-current="page"'
-                    : ''
-                }
+                onclick="changeChapterPage(${page})"
+                ${isActive ? 'aria-current="page"' : ''}
+                aria-label="Page ${page}"
                 style="
-                    background:${i === currentChapterPage
-                        ? 'var(--primary-purple)'
-                        : 'var(--card-bg)'
-                    };
+                    background:${isActive ? 'var(--primary-purple)' : 'var(--card-bg)'};
                     color:#fff;
                     border:1px solid var(--border-color);
                     padding:6px 12px;
                     border-radius:8px;
                     cursor:pointer;
+                    font-weight:${isActive ? '700' : '400'};
                 "
             >
 
-                ${i}
+                ${page}
 
             </button>
 
         `;
 
-    }
+    });
 
 
     // Next Button
@@ -1434,10 +1470,7 @@ function renderChapterPagination(totalItems) {
         <button
             type="button"
             onclick="changeChapterPage(${currentChapterPage + 1})"
-            ${currentChapterPage === totalPages
-                ? 'disabled style="opacity:0.5; cursor:not-allowed;"'
-                : ''
-            }
+            ${currentChapterPage === totalPages ? 'disabled' : ''}
             aria-label="Next Page"
             style="
                 background:var(--card-bg);
@@ -1445,7 +1478,8 @@ function renderChapterPagination(totalItems) {
                 border:1px solid var(--border-color);
                 padding:6px 12px;
                 border-radius:8px;
-                cursor:pointer;
+                cursor:${currentChapterPage === totalPages ? 'not-allowed' : 'pointer'};
+                opacity:${currentChapterPage === totalPages ? '0.5' : '1'};
             "
         >
 
@@ -1455,14 +1489,13 @@ function renderChapterPagination(totalItems) {
 
     `;
 
-
     paginationContainer.innerHTML = paginationHTML;
 
 }
 
 
 // ==========================================
-// 13. CHANGE CHAPTER PAGE
+// 14. CHANGE CHAPTER PAGE
 // ==========================================
 
 function changeChapterPage(page) {
@@ -1471,16 +1504,18 @@ function changeChapterPage(page) {
         chaptersData.length / chaptersPerPage
     ) || 1;
 
+    const targetPage = Number(page);
 
     if (
-        page < 1 ||
-        page > totalPages
+        !Number.isInteger(targetPage) ||
+        targetPage < 1 ||
+        targetPage > totalPages ||
+        targetPage === currentChapterPage
     ) {
         return;
     }
 
-
-    currentChapterPage = page;
+    currentChapterPage = targetPage;
 
     renderChapters();
 
@@ -1488,19 +1523,19 @@ function changeChapterPage(page) {
 
 
 // ==========================================
-// 14. TOGGLE CHAPTER SORTING
+// 15. TOGGLE CHAPTER SORTING
 // NEWEST / OLDEST
 // ==========================================
 
 function toggleChapterSort() {
 
-    isAscending = !isAscending;
+    // Newest မှ Oldest သို့၊ Oldest မှ Newest သို့ ပြောင်းမည်
 
+    isAscending = !isAscending;
 
     const sortBtn = document.getElementById(
         'sort-btn'
     );
-
 
     if (sortBtn) {
 
@@ -1522,8 +1557,12 @@ function toggleChapterSort() {
 
     }
 
+    // မူလ Data မှ ပြန်လည် Sort လုပ်မည်
+    // reverse() ဖြင့် အကြိမ်ကြိမ် ပြောင်းခြင်းကို ရှောင်ထားသည်
 
-    chaptersData.reverse();
+    applyChapterSorting();
+
+    // Sort ပြောင်းတိုင်း Page 1 သို့ ပြန်သွားမည်
 
     currentChapterPage = 1;
 
@@ -1533,7 +1572,7 @@ function toggleChapterSort() {
 
 
 // ==========================================
-// 15. CHAPTER AD TRIGGER
+// 16. CHAPTER AD TRIGGER
 // ==========================================
 
 function triggerChapterAd(event, targetUrl) {
