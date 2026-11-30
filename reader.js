@@ -1,8 +1,22 @@
+
 let currentChapterId = null;
 let currentNovelIdParam = null;
 let currentChapterData = null;
 let currentNovelData = null;
 let currentFontSize = 15;
+
+// ==================================================
+// READER THEME SETTINGS
+// ==================================================
+
+const READER_THEME_KEY = 'novelverse_reader_theme';
+
+let currentReaderTheme = 'dark';
+
+
+// ==================================================
+// PREMIUM SETTINGS
+// ==================================================
 
 const CHAPTER_UNLOCK_COST = 1;
 
@@ -51,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.navigateToChapter = navigateToChapter;
     window.changeFontSize = changeFontSize;
+    window.toggleReaderTheme = toggleReaderTheme;
+
+    // Initialize Reader Theme
+    initializeReaderTheme();
 
     hidePremiumPanel();
     hideReaderInlineAds();
@@ -120,6 +138,120 @@ async function callReaderApi(action, data = {}) {
     }
 
     return await window.authApiRequest(action, data);
+
+}
+
+
+// ==================================================
+// READER THEME SYSTEM
+// ==================================================
+
+function initializeReaderTheme() {
+
+    let savedTheme = 'dark';
+
+    try {
+
+        savedTheme =
+            localStorage.getItem(READER_THEME_KEY) || 'dark';
+
+    } catch (error) {
+
+        console.warn('Reader Theme Storage Error:', error);
+
+    }
+
+    applyReaderTheme(savedTheme);
+
+}
+
+
+// ==================================================
+// APPLY READER THEME
+// ==================================================
+
+function applyReaderTheme(theme) {
+
+    currentReaderTheme = theme === 'paper' ? 'paper' : 'dark';
+
+    const body = document.body;
+    const themeButton = getElement('reader-theme-toggle');
+
+    if (!body) return;
+
+    body.classList.toggle(
+        'reader-paper-theme',
+        currentReaderTheme === 'paper'
+    );
+
+    body.classList.toggle(
+        'reader-dark-theme',
+        currentReaderTheme === 'dark'
+    );
+
+    if (themeButton) {
+
+        if (currentReaderTheme === 'paper') {
+
+            themeButton.innerHTML =
+                '<i class="fa-solid fa-moon"></i>';
+
+            themeButton.title =
+                'အမဲရောင် Background ပြန်ပြောင်းရန်';
+
+            themeButton.setAttribute(
+                'aria-label',
+                'Switch to dark reading background'
+            );
+
+            themeButton.setAttribute('aria-pressed', 'true');
+
+        } else {
+
+            themeButton.innerHTML =
+                '<i class="fa-solid fa-book-open"></i>';
+
+            themeButton.title =
+                'စာအုပ်စာရွက်ရောင် ပြောင်းရန်';
+
+            themeButton.setAttribute(
+                'aria-label',
+                'Switch to paper reading background'
+            );
+
+            themeButton.setAttribute('aria-pressed', 'false');
+
+        }
+
+    }
+
+}
+
+
+// ==================================================
+// TOGGLE READER THEME
+// ==================================================
+
+function toggleReaderTheme() {
+
+    const newTheme = currentReaderTheme === 'dark'
+        ? 'paper'
+        : 'dark';
+
+    applyReaderTheme(newTheme);
+
+    try {
+
+        localStorage.setItem(
+            READER_THEME_KEY,
+            newTheme
+        );
+
+    } catch (error) {
+
+        console.warn('Unable to save Reader Theme:', error);
+
+    }
 
 }
 
@@ -195,7 +327,12 @@ function prepareReaderInlineAds() {
 // READER INLINE ADS — INSERT BY TEXT LENGTH
 // ==================================================
 
-function insertReaderInlineAds(contentBox, paragraphElements, totalTextLength, adSections) {
+function insertReaderInlineAds(
+    contentBox,
+    paragraphElements,
+    totalTextLength,
+    adSections
+) {
 
     if (!contentBox || paragraphElements.length === 0) {
         return;
@@ -209,13 +346,11 @@ function insertReaderInlineAds(contentBox, paragraphElements, totalTextLength, a
 
         if (!section) return;
 
-        // စာသားအရှည် မလုံလောက်ပါက ကြော်ငြာမထည့်ပါ။
         if (totalTextLength < ad.minTextLength) {
             section.style.display = 'none';
             return;
         }
 
-        // သတ်မှတ်ထားသော စာသားအချိုးအလိုက် Target ရှာမည်။
         const targetLength = totalTextLength * ad.position;
 
         let currentLength = 0;
@@ -236,11 +371,8 @@ function insertReaderInlineAds(contentBox, paragraphElements, totalTextLength, a
             targetIndex = paragraphElements.length - 1;
         }
 
-        // ကြော်ငြာနှစ်ခု တစ်နေရာတည်း မကပ်စေရန်။
         if (targetIndex <= previousInsertedIndex) {
-
             targetIndex = previousInsertedIndex + 1;
-
         }
 
         if (targetIndex >= paragraphElements.length) {
@@ -257,7 +389,6 @@ function insertReaderInlineAds(contentBox, paragraphElements, totalTextLength, a
 
         section.style.display = 'flex';
 
-        // စာကြောင်းတစ်ကြောင်းပြီးမှ ကြော်ငြာထည့်မည်။
         targetParagraph.after(section);
 
         previousInsertedIndex = targetIndex;
@@ -310,8 +441,6 @@ async function countNovelView(novelSlug) {
 
     const COUNTED_KEY = 'novelverse_viewed_' + slug;
 
-    // Tab တစ်ခုအတွင်း Novel တစ်ခုကို တစ်ကြိမ်သာ Count လုပ်မည်။
-
     if (sessionStorage.getItem(COUNTED_KEY)) {
         return;
     }
@@ -350,8 +479,6 @@ async function countNovelView(novelSlug) {
 
     } catch (error) {
 
-        // View Count Error ဖြစ်လည်း Reader ကို မထိခိုက်စေရန်
-
         console.warn('Novel View Count Error:', error);
 
     }
@@ -384,7 +511,6 @@ function hidePremiumPanel() {
 
 function showPremiumPanel(chapter, message = '') {
 
-    // Premium Lock ဖြစ်နေချိန် Inline Ads မပြပါ။
     hideReaderInlineAds();
 
     const contentBox = getElement('chapter-content');
@@ -501,7 +627,6 @@ async function fetchChapterContent(chapterId, novelId) {
         let foundChapter = null;
         let foundNovel = null;
 
-
         // 1. URL ထဲက Novel ID / Slug နဲ့ အရင်ရှာမည်
 
         if (novelId) {
@@ -530,7 +655,6 @@ async function fetchChapterContent(chapterId, novelId) {
             }
 
         }
-
 
         // 2. မတွေ့ပါက အခြား Novel များထဲမှာ ရှာမည်
 
@@ -561,7 +685,6 @@ async function fetchChapterContent(chapterId, novelId) {
 
         }
 
-
         // 3. Chapter မတွေ့ပါက
 
         if (!foundChapter || !foundNovel) {
@@ -572,15 +695,12 @@ async function fetchChapterContent(chapterId, novelId) {
 
         }
 
-
         currentChapterData = foundChapter;
         currentNovelData = foundNovel;
-
 
         // 3.5 Novel View Count (+1)
 
         countNovelView(foundNovel.slug || foundNovel.id);
-
 
         // 4. Chapter Title
 
@@ -596,7 +716,6 @@ async function fetchChapterContent(chapterId, novelId) {
             chapterTitle.textContent =
                 `Chapter ${foundChapter.chapter_number} - ${foundChapter.title || ''}`;
         }
-
 
         // 5. Novel Links
 
@@ -615,14 +734,12 @@ async function fetchChapterContent(chapterId, novelId) {
                 `novel.html?id=${encodeURIComponent(activeNovelId)}`;
         }
 
-
         // 6. Previous / Next Navigation
 
         setupNavigationButtons(
             foundNovel,
             foundChapter.chapter_number
         );
-
 
         // 7. Free / Premium စစ်ဆေးခြင်း
 
@@ -637,7 +754,6 @@ async function fetchChapterContent(chapterId, novelId) {
             await loadChapterMarkdown(foundChapter);
 
         }
-
 
     } catch (error) {
 
@@ -660,8 +776,6 @@ async function checkPremiumChapterAccess(chapter) {
 
     const token = getReaderToken();
 
-    // Login မဝင်ရသေးလျှင် Unlock Panel ပြမည်။
-
     if (!token) {
 
         showPremiumPanel(
@@ -672,7 +786,6 @@ async function checkPremiumChapterAccess(chapter) {
         return;
 
     }
-
 
     showPremiumPanel(
         chapter,
@@ -685,7 +798,6 @@ async function checkPremiumChapterAccess(chapter) {
         unlockButton.disabled = true;
     }
 
-
     try {
 
         const result = await callReaderApi(
@@ -697,7 +809,6 @@ async function checkPremiumChapterAccess(chapter) {
             }
         );
 
-
         if (!result || result.success !== true) {
 
             throw new Error(
@@ -705,9 +816,6 @@ async function checkPremiumChapterAccess(chapter) {
             );
 
         }
-
-
-        // Backend က Free ဖြစ်ကြောင်း ပြန်ပေးလျှင် ဖတ်ခွင့်ပေးမည်။
 
         if (result.isPremium === false || result.hasAccess === true) {
 
@@ -718,9 +826,6 @@ async function checkPremiumChapterAccess(chapter) {
             return;
 
         }
-
-
-        // Premium ဖြစ်ပြီး Unlock မလုပ်ရသေးပါက Lock Panel ပြမည်။
 
         showPremiumPanel(
             chapter,
@@ -751,7 +856,6 @@ async function loadChapterMarkdown(chapter) {
 
     if (!contentBox) return;
 
-    // စာသားအသစ်မဖတ်ခင် ကြော်ငြာအဟောင်းများကို ဖျောက်မည်။
     hideReaderInlineAds();
 
     if (!chapter.file) {
@@ -766,7 +870,6 @@ async function loadChapterMarkdown(chapter) {
     contentBox.textContent = 'စာစဉ်ကို ရယူနေသည်...';
 
     let filePath = chapter.file;
-
 
     // Markdown File Path ပြင်ဆင်ခြင်း
 
@@ -787,7 +890,6 @@ async function loadChapterMarkdown(chapter) {
 
     }
 
-
     try {
 
         const separator = filePath.includes('?') ? '&' : '?';
@@ -803,27 +905,20 @@ async function loadChapterMarkdown(chapter) {
 
         const mdText = await mdRes.text();
 
-
-        // Frontmatter ကို အစပိုင်းမှာရှိမှသာ ဖယ်ရှားမည်။
+        // Frontmatter ဖယ်ရှားခြင်း
 
         const cleanText = mdText.replace(
             /^---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/,
             ''
         );
 
-
         // Inline Ad များကို ပြင်ဆင်မည်။
 
         const adSections = prepareReaderInlineAds();
 
-
-        // Markdown စာသားကို စာကြောင်းအလိုက် ခွဲမည်။
-        // ကြော်ငြာနေရာကိုတော့ စာသားအရှည်အလိုက် တွက်ချက်မည်။
-
         const textBlocks = cleanText
             .split(/\r?\n/)
             .filter(block => block.trim() !== '');
-
 
         if (textBlocks.length === 0) {
 
@@ -835,7 +930,6 @@ async function loadChapterMarkdown(chapter) {
 
         }
 
-
         // စာသားအရှည် စုစုပေါင်းတွက်မည်။
 
         const totalTextLength = textBlocks.reduce(
@@ -843,13 +937,11 @@ async function loadChapterMarkdown(chapter) {
             0
         );
 
-
         // Chapter Content ပြန်တည်ဆောက်မည်။
 
         contentBox.innerHTML = '';
 
         const paragraphElements = [];
-
 
         textBlocks.forEach(block => {
 
@@ -863,13 +955,11 @@ async function loadChapterMarkdown(chapter) {
 
         });
 
-
         // Font Size
 
         contentBox.style.fontSize = `${currentFontSize}px`;
 
-
-        // AD 03 / AD 04 / AD 05 ကို စာသားအရှည်အလိုက် ထည့်မည်။
+        // Inline Ads ထည့်မည်။
 
         insertReaderInlineAds(
             contentBox,
@@ -878,10 +968,7 @@ async function loadChapterMarkdown(chapter) {
             adSections
         );
 
-
         // Premium Lock Panel ကို ဖျောက်မည်။
-        // hidePremiumPanel() ကို ဒီနေရာမှာ မခေါ်ပါ။
-        // အကြောင်းမှာ ၎င်းက Inline Ads များကိုပါ ဖျောက်သွားစေသောကြောင့် ဖြစ်သည်။
 
         document.querySelectorAll(
             '.chapter-lock-section, #chapter-lock-section, #premium-lock-panel'
@@ -889,10 +976,10 @@ async function loadChapterMarkdown(chapter) {
             panel.style.display = 'none';
         });
 
-
         console.log('Reader Content Loaded:', {
             totalTextLength: totalTextLength,
             totalTextBlocks: textBlocks.length,
+            theme: currentReaderTheme,
             ads: READER_INLINE_ADS.map(ad => ({
                 id: ad.id,
                 displayed:
@@ -931,8 +1018,6 @@ async function requestChapterUnlock() {
 
     const token = getReaderToken();
 
-    // Login မဝင်ထားလျှင် Unlock မလုပ်နိုင်ပါ။
-
     if (!token) {
 
         alert('Chapter Unlock လုပ်ရန် အကောင့်ဝင်ထားပါ။');
@@ -952,7 +1037,6 @@ async function requestChapterUnlock() {
 
     setUnlockMessage('Coin Balance နှင့် Chapter ကို စစ်ဆေးနေသည်...');
 
-
     try {
 
         const result = await callReaderApi(
@@ -964,7 +1048,6 @@ async function requestChapterUnlock() {
             }
         );
 
-
         if (!result || result.success !== true) {
 
             throw new Error(
@@ -972,7 +1055,6 @@ async function requestChapterUnlock() {
             );
 
         }
-
 
         // Unlock အောင်မြင်ပြီးမှ Coin Balance ပြန် Update လုပ်မည်။
 
@@ -997,13 +1079,11 @@ async function requestChapterUnlock() {
 
         }
 
-
-        // Backend က အောင်မြင်ကြောင်း ပြန်ပေးပြီးမှ စာသားဖတ်ခွင့်ပေးမည်။
+        // Backend အောင်မြင်ပြီးမှ စာသားဖတ်ခွင့်ပေးမည်။
 
         hidePremiumPanel();
 
         await loadChapterMarkdown(currentChapterData);
-
 
     } catch (error) {
 
@@ -1073,7 +1153,6 @@ function setupNavigationButtons(novel, currentChapterNum) {
         String(c.chapter_number) === String(currentChapterNum)
     );
 
-
     // Previous Chapter
 
     if (prevBtn) {
@@ -1096,7 +1175,6 @@ function setupNavigationButtons(novel, currentChapterNum) {
         }
 
     }
-
 
     // Next Chapter
 
