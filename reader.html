@@ -83,28 +83,43 @@
 
         </div>
 
-        <!-- Font Controls -->
-        <div class="font-controls">
+        <!-- Font & Reading Theme Controls -->
+<div class="font-controls">
 
-            <button
-                class="font-btn"
-                type="button"
-                onclick="changeFontSize(-1)"
-                aria-label="Decrease font size"
-            >
-                A-
-            </button>
+    <button
+        class="font-btn"
+        type="button"
+        onclick="changeFontSize(-1)"
+        aria-label="Decrease font size"
+        title="စာလုံးအသေးချဲ့ရန်"
+    >
+        A-
+    </button>
 
-            <button
-                class="font-btn"
-                type="button"
-                onclick="changeFontSize(1)"
-                aria-label="Increase font size"
-            >
-                A+
-            </button>
+    <button
+        class="font-btn"
+        type="button"
+        onclick="changeFontSize(1)"
+        aria-label="Increase font size"
+        title="စာလုံးအကြီးချဲ့ရန်"
+    >
+        A+
+    </button>
 
-        </div>
+    <!-- Reading Background Toggle -->
+    <button
+        class="font-btn reader-theme-btn"
+        type="button"
+        id="reader-theme-toggle"
+        onclick="toggleReaderTheme()"
+        aria-label="Switch reading background"
+        aria-pressed="false"
+        title="စာရွက်ရောင်ပြောင်းရန်"
+    >
+        <i class="fa-solid fa-book-open"></i>
+    </button>
+
+</div>
 
     </header>
 
