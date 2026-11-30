@@ -4911,3 +4911,81 @@ select,
         font-size: 9px;
     }
 }
+/* =========================================================
+   READER THEME TOGGLE — ANTIQUE PAPER READING MODE
+   Changes only the chapter text board.
+   Header, chapter title, ads, lock panel and site background
+   remain in the original dark theme.
+   ========================================================= */
+
+.reader-page .reader-content {
+    transition:
+        background-color 220ms ease,
+        background 220ms ease,
+        color 220ms ease,
+        border-color 220ms ease,
+        box-shadow 220ms ease;
+}
+
+/* Soft antique paper mode */
+.reader-page.reader-paper-theme .reader-content {
+    color: #493b2b;
+    background: linear-gradient(145deg, #f3e8cf 0%, #eee0c2 52%, #e9d9b8 100%);
+    border-color: rgba(112, 82, 43, .22);
+    box-shadow:
+        0 14px 35px rgba(0, 0, 0, .20),
+        inset 0 0 28px rgba(151, 111, 54, .055);
+}
+
+.reader-page.reader-paper-theme .reader-content p,
+.reader-page.reader-paper-theme .reader-content li,
+.reader-page.reader-paper-theme .reader-content span,
+.reader-page.reader-paper-theme .reader-content div {
+    color: #493b2b;
+}
+
+.reader-page.reader-paper-theme .reader-content strong,
+.reader-page.reader-paper-theme .reader-content b {
+    color: #342719;
+}
+
+.reader-page.reader-paper-theme .reader-content a {
+    color: #79502a;
+    text-decoration: underline;
+    text-decoration-color: rgba(121, 80, 42, .4);
+    text-underline-offset: 3px;
+}
+
+.reader-page.reader-paper-theme .reader-content blockquote {
+    color: #66513a;
+    border-left: 3px solid rgba(121, 80, 42, .45);
+}
+
+/* Keep the theme control visually consistent with A- / A+ */
+.reader-page .reader-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    min-width: 39px;
+    min-height: 38px;
+    padding: 6px 9px;
+}
+
+.reader-page .reader-theme-btn[aria-pressed="true"] {
+    color: #f3d9a8;
+    background: rgba(255, 201, 107, .12);
+    border-color: rgba(255, 201, 107, .3);
+}
+
+.reader-page .reader-theme-btn[aria-pressed="true"]:hover {
+    color: #ffe8bf;
+    background: rgba(255, 201, 107, .18);
+    border-color: rgba(255, 201, 107, .42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reader-page .reader-content {
+        transition: none;
+    }
+}
