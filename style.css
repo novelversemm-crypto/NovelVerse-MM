@@ -4989,3 +4989,49 @@ select,
         transition: none;
     }
 }
+
+
+
+
+/* =========================================
+   READER TEXT — COMFORTABLE READING
+   Dark + Light Theme
+   ========================================= */
+
+/* Both themes: slightly thicker text */
+.reader-content {
+    font-weight: 500;
+}
+
+.reader-content p {
+    font-weight: 500;
+}
+
+/* DARK THEME */
+body.reader-dark-theme .reader-content {
+    color: #e8e3f0;
+    font-weight: 500;
+}
+
+body.reader-dark-theme .reader-content p {
+    color: inherit;
+    font-weight: 500;
+}
+
+/* LIGHT / PAPER THEME */
+body.reader-paper-theme .reader-content {
+    color: #3b3028;
+    font-weight: 500;
+}
+
+body.reader-paper-theme .reader-content p {
+    color: inherit;
+    font-weight: 500;
+}
+
+/* Keep bold text clearly distinguishable */
+.reader-content strong,
+.reader-content b {
+    font-weight: 700;
+}
+
